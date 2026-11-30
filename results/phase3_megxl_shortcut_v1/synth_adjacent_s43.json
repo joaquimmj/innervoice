@@ -1,0 +1,34 @@
+{
+ "signal": "synth",
+ "order": "adjacent",
+ "train_pct": 0.15,
+ "epochs": 2,
+ "eval_max": 150,
+ "seed": 43,
+ "megxl_commit": "97da04171d22e8fe4822cfeb3047a57ecf86b318",
+ "hours": 3.96,
+ "fwd_step_s_median": 1.69,
+ "train_steps": 1792,
+ "fp16_skipped_steps": 0,
+ "final_loss_scale": 65536.0,
+ "peak_GiB": [
+  8.46,
+  7.25
+ ],
+ "test_metrics_at_best_val": {
+  "loss": 4.195882738431295,
+  "top10_accuracy_retrieval50": 0.6518968939781189,
+  "n_samples_retrieval50": 3453.0,
+  "n_skipped_retrieval50": 3989.0,
+  "balanced_top10_accuracy_retrieval50": 0.5869133184850216,
+  "top10_accuracy_retrieval250": 0.41229620575904846,
+  "n_samples_retrieval250": 5091.0,
+  "n_skipped_retrieval250": 2351.0,
+  "balanced_top10_accuracy_retrieval250": 0.1804971199376675,
+  "mean_cosine_similarity": 0.6766297817230225,
+  "std_cosine_similarity": 0.07162417471408844,
+  "mean_pred_norm": 116.3553466796875,
+  "std_pred_norm": 27.17624282836914,
+  "mean_target_norm": 2478.86279296875
+ }
+}

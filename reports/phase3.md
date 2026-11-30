@@ -187,7 +187,7 @@ on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–
 
 | input | balanced top-10 @50 (chance 20) | @250 (chance 4) |
 |---|---|---|
-| synthetic AR(1) noise read at the true word windows (no brain data) | **55.7** | **18.7** |
+| synthetic AR(1) noise read at the true word windows (no brain data) | **55.7** (seed 43: 58.7) | **18.7** (seed 43: 18.0) |
 | real MEG | 54.9 | 17.9 |
 | synthetic, shuffled non-overlapping words | 20.0 | 4.1 |
 | real MEG, shuffled non-overlapping words (timing-free) | **30.4** | **7.8** |
