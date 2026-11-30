@@ -17,3 +17,4 @@
 | phase3_data_v1 | 3 | sub-0 ~78 h, 8 unseen subjects, @50 | zero-shot 28.5 (vs 26.4); align 20 min 33.2 %; ensemble zero-shot +0.3 (n.s.); retrieval set differs from earlier runs | commit 40b5dfc |
 | phase3_emb_v1 | 3 | ridge map refined toward sub-0 decoder embeddings, 8 unseen subjects, @50 | negative: best variant +0.45 [−0.62, +1.69] vs ridge at 10 min; larger steps −1.3 to −1.7 | commit 2360161 |
 | phase3_megxl_shortcut_v1 | 1 (pilot) | MEG-XL own pipeline, sub-0, 15 % train, 2 epochs, @50 | synthetic 55.7 vs real 54.9 (adjacent); shuffled: synthetic 20.0, real 30.4 (chance 20): ~70 % of MEG-XL's above-chance accuracy is timing | commit 5d8cffc |
+| phase3_megxl_xsub_v1 | 1 | timing-free MEG-XL, sub-0 → 8 new subjects, @50 | zero 24.0, align 10 min 28.5 (+4.46 [+2.36, +6.21] 7/8), random pairing 23.3 | commit 26f5f18 |

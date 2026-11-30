@@ -143,3 +143,7 @@ sub-13…32 are prepared).
 - Next: cross-subject timing-free MEG-XL ± alignment (smoke, then full), seed 43 synthetic adjacent.
 
 ## 2026-11-30 10:10 UTC — seed 43 replicates the synthetic shortcut: 58.7 % @50 (seed 42: 55.7 %)
+
+## 2026-11-30 10:55 UTC — timing-free MEG-XL on new subjects
+- Zero-shot 24.0 %, + our label-free alignment 28.5 % (+4.46, 7/8), random pairing 23.3 %. Our CNN: 26.4 / 30.7.
+- Next: seeds 43/44, MEG-XL with more sub-0 data, then MEG-XL + alignment + 10-min fine-tune.

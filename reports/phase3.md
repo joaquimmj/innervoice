@@ -200,3 +200,20 @@ on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–
 - **Limits:** one seed; 15 % of the data and 2 epochs (with all data, MEG may add more than timing); within-subject only;
   shuffled controls: seed 42 only. Runs took 4.1–4.25 h each: 6.8 s per iteration, consistent with Phase 1 (5.7 s per
   full step); the 1.8 s "step time" logged by the script covers the forward pass only (backward is outside the timer).
+
+## 5. Timing-free MEG-XL on new subjects, with and without label-free alignment (`results/phase3_megxl_xsub_v1`, commit 26f5f18) — 1 seed
+MEG-XL (own code, shuffled non-overlapping words) fine-tuned on sub-0 Sherlock 2–7 (15 % of segments, 2 epochs), then
+evaluated on Sherlock1 ses-12 of subjects 5–12 (never seen). Alignment: ridge map to sub-0 from the first 10 min of the
+subject's ses-11 (≈1 450 windows paired through the shared audio, no labels). Balanced top-10, 50 / 250 most frequent words
+of the sub-0 vocabulary. `python scripts/analyze_megxl_xsub.py results/phase3_megxl_xsub_v1/metrics.json`
+
+| 8 new subjects | zero-shot | align 10 min | random pairing | align − zero | align − random pairing |
+|---|---|---|---|---|---|
+| MEG-XL timing-free, @50 | 24.0 | **28.5** | 23.3 | +4.46 [+2.36, +6.21] 7/8 | +5.21 [+3.29, +7.17] 8/8 |
+| MEG-XL timing-free, @250 | 4.9 | 5.9 | 5.4 | +1.02 [−0.01, +2.01] 6/8 | +0.56 [−0.59, +1.61] 5/8 |
+| our CNN (phase3_alignment_v2, 3 seeds), @50 | 26.4 | 30.7 | see 1c | +4.32 | see 1c |
+
+- The label-free alignment transfers to a different, pre-trained architecture: +4.5 points, controls at zero.
+- Timing-free MEG-XL with this amount of data is below our 3.6 M-parameter CNN on new subjects (24.0 vs 26.4 zero-shot,
+  28.5 vs 30.7 aligned). Not yet a fair head-to-head: 1 seed, MEG-XL on 15 % of the data, retrieval sets built from
+  slightly different vocabularies.
