@@ -61,8 +61,9 @@ negative results (Section~\ref{s:neg}).
 \end{enumerate}
 
 \section{Related work}
-\paragraph{Word decoding from M/EEG.} D\'efossez et al.\ \cite{defossez2023} and d'Ascoli et al.\ \cite{dascoli2025} decode words by
-contrastive alignment of brain windows to pretrained language-model embeddings, pooling many participants. MEG-XL
+\paragraph{Word decoding from M/EEG.} D\'efossez et al.\ \cite{defossez2023} decode perceived speech by contrastive
+alignment of 3\,s brain windows to self-supervised speech representations (wav2vec~2.0), and d'Ascoli et al.\
+\cite{dascoli2025} decode individual words against language-model embeddings, both pooling many participants. MEG-XL
 \cite{megxl} pre-trains on long MEG contexts and fine-tunes word decoding on LibriBrain; LibriBrain \cite{libribrain}
 and LibriBrain100 \cite{libribrain100} provide the data, and the 2026 PNPL competition \cite{pnpl2026} includes a
 track on new subjects with 10 to 40 minutes of data.
@@ -93,19 +94,24 @@ bootstrap resamples of the subjects. We also report how many subjects improve. A
 these intervals describe the variability across people, not across texts.
 
 \section{Method}\label{s:method}
-\paragraph{Timing-free decoder.} A 3.6\,M-parameter convolutional network reads one 3\,s MEG window (306 sensors)
-starting at a word onset and is trained contrastively against frozen T5-large embeddings of the word types. It has
+\paragraph{Timing-free decoder.} A 3.6\,M-parameter convolutional network reads one 3\,s MEG window (306 sensors,
+50\,Hz, from 1\,s before to 2\,s after a word onset) and is trained contrastively against frozen T5-large embeddings of the word types. It has
 no access to neighbouring windows, sentence position or word duration. Shift, random-time and white-noise controls
 put it at chance (Section~\ref{s:shortcut}).
 \paragraph{Supervised calibration.} Fine-tuning all weights for 100 steps on the labelled windows of the first $K$
 minutes of the new subject (100 steps was preferred to 300 on the validation subjects).
 \paragraph{Label-free alignment.} All subjects heard the same audio, so each word-locked window of the new subject
-in recording A has a counterpart in subject 0's recording of the same passage (onset intervals match exactly).
+in recording A has a counterpart in subject 0's recording of the same passage. The counterpart is found by matching
+the sequence of six words around the onset in the two transcripts, which locates the same moment of the audiobook;
+the onset intervals then match exactly. Word identities are used only to align the two timelines, never as training
+targets.
 Let $X$ be the new subject's windows and $Y$ subject 0's paired windows, flattened over time. We fit
 \[ W = C_{yx}\,(C_{xx} + \lambda\,\bar\sigma^2 I)^{-1}, \]
 with $C$ the sensor covariances, $\bar\sigma^2$ the mean input variance and $\lambda=0.1$, and apply the unchanged
 subject-0 decoder to $W$ times the new subject's recording B. No word labels are used and the decoder is not
-trained; BatchNorm statistics are re-estimated on the mapped calibration data. The alignment needs the new person
+trained; BatchNorm statistics are re-estimated on the mapped calibration windows. The strength $\lambda=0.1$ was
+compared with 0.01 and 1 on the 8 main test subjects (+2.68, +3.59 and +2.77 points with 5 minutes); the 28-subject
+replication (Section~\ref{s:wide}) keeps $\lambda=0.1$ fixed and includes 20 subjects never used for any choice. The alignment needs the new person
 to listen to audio that the training subject also heard; it removes the need for labels, not the need for a known
 stimulus.
 
@@ -139,7 +145,7 @@ On 8 subjects, the timing-free decoder scores 26.4\% zero-shot at 50 words. Fine
 minutes helps, with diminishing returns: +2.04 [0.61, 3.56] with 5 minutes (677 labelled words), +4.45 [2.90, 6.00]
 with 10 and +5.41 [3.47, 7.26] with 20 (31.8\%). With labels shuffled the model falls to chance ($-5.87$), so the gain
 needs the true brain--word pairing. One minute hurts ($-1.9$). Re-estimating BatchNorm statistics alone gives
-nothing (+0.45 [$-0.06$, 0.99]).
+almost nothing (+0.45 [0.06, 0.87] with 10 minutes).
 
 \subsection{Label-free alignment and its controls}\label{s:align}
 \begin{figure}[t]\centering
@@ -150,8 +156,8 @@ does as well as supervised fine-tuning, and better with 5 minutes; the same map 
 or covariance matching alone, does not help. \texttt{scripts/plot\_paper\_fig.py}.}\label{f:calib}
 \end{figure}
 Table~\ref{t:align} and Figure~\ref{f:calib} show the alignment on the same 8 subjects and decoders. It matches supervised fine-tuning at
-every duration and is better at 5 minutes (paired difference +1.58 [0.41, 2.87]); alignment followed by fine-tuning is
-the best with 20 minutes (33.3\%, +1.60 [0.72, 2.57] over fine-tuning alone).
+every duration and is better at 5 minutes (paired difference +1.58 [0.42, 2.86], 6 of 8 subjects); alignment followed
+by fine-tuning is the best with 20 minutes (33.3\%, +1.60 [0.70, 2.53] over fine-tuning alone).
 \begin{table}[h]\centering\small
 \resizebox{\textwidth}{!}{\begin{tabular}{lccc}\toprule
 Gain vs zero-shot (26.4\%), 50 words & 5 min & 10 min & 20 min\\\midrule
@@ -161,7 +167,9 @@ Alignment, then fine-tune & +1.69 [$-0.65$, 3.92] & +4.95 [2.26, 7.63] & \textbf
 Same map, random pairing & $-4.15$ [$-5.59$, $-2.80$] 0/8 & $-3.73$ [$-5.61$, $-1.97$] 1/8 & $-2.07$ [$-3.40$, $-0.92$] 1/8\\
 Covariance matching only & $-0.47$ [$-1.54$, 0.70] 3/8 & $-0.13$ [$-1.11$, 0.79] 3/8 & +0.18 [$-0.78$, 1.17] 4/8\\\bottomrule
 \end{tabular}}
-\caption{8 never-seen subjects, 3 seeds, 95\% bootstrap CI over subjects, number of subjects that improve.}\label{t:align}
+\caption{8 never-seen subjects, 3 seeds, 95\% bootstrap CI over subjects, number of subjects that improve. The
+supervised and alignment-then-fine-tune rows come from \texttt{phase3\_alignment\_v1}, the two control rows from
+\texttt{phase3\_alignment\_v2}; both runs use the same decoders and give identical alignment rows.}\label{t:align}
 \end{table}
 
 The controls isolate what the map uses. Fitting the same map on windows paired at random within the shared book makes
@@ -175,7 +183,9 @@ pairing +1.75 to +2.54, 8 of 8 subjects).
 We repeated the experiment on 28 never-seen subjects (Table~\ref{t:wide}). With 10 minutes, only the 18 subjects whose
 first recording is long enough are used. The result replicates: alignment without labels is significantly better
 than supervised fine-tuning with 5 minutes at 50 words (+1.71 [0.51, 2.86], 21 of 28 subjects), and equal with
-10 minutes. Supervised fine-tuning is better at 250 words with 10 minutes ($-0.82$ [$-1.39$, $-0.27$]).
+10 minutes. Supervised fine-tuning is better at 250 words with 10 minutes ($-0.82$ [$-1.39$, $-0.27$]). Restricted to
+the 20 subjects that were never used to choose anything, alignment gives +4.74 [2.61, 6.82] with 5 minutes (17 of 20)
+and still beats supervised fine-tuning (+1.80 [0.21, 3.34]).
 \begin{table}[h]\centering\small
 \begin{tabular}{lcc}\toprule
 Gain vs zero-shot (24.9\%), 50 words & 5 min (28 subjects) & 10 min (18 subjects)\\\midrule
