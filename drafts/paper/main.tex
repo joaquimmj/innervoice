@@ -26,8 +26,10 @@ training. This gives +4.4 points with 5 minutes (24 of 28 subjects improve) and 
 significantly better than supervised fine-tuning at 5 minutes (+1.7 [0.5, 2.9]). Controls show that the gain
 requires stimulus-locked correspondence: the same map fitted on randomly paired windows lowers accuracy ($-2.9$),
 and matching sensor covariances alone has no effect. Alignment followed by fine-tuning reaches 32.0\% with
-10 minutes, and the map transfers to the pre-trained MEG-XL model (+4.0 points on 8 new subjects). We also report
-negative results and an independent replication of the timing shortcut. Absolute accuracy remains low.
+10 minutes, and the map transfers to the pre-trained MEG-XL model (+4.0 points on 8 new subjects). A round-trip diagnostic
+shows that the linear map itself is now the bottleneck: passing the training subject's own data through it costs 5.5 of
+44.3 points. We also report negative results and an independent replication of the timing shortcut. Absolute
+accuracy remains low.
 \end{abstract}
 
 \section{Introduction}
@@ -53,8 +55,9 @@ bootstrap confidence intervals and a shuffled-label control (Section~\ref{s:cali
 windows paired through the shared audio, matches or beats supervised fine-tuning with 5 to 10 minutes, with
 controls that isolate the role of stimulus-locked pairing, a replication on 28 subjects and a transfer to MEG-XL
 (Sections~\ref{s:align}--\ref{s:megxl});
-\item an analysis of why the same recipe was reported as a null on LibriBrain in a public repository
-(Section~\ref{s:null}), and documented negative results (Section~\ref{s:neg}).
+\item an analysis of why the same recipe was reported as a null on LibriBrain in a public repository, and a
+round-trip diagnostic showing that the linear map is now the bottleneck (Section~\ref{s:null}), with documented
+negative results (Section~\ref{s:neg}).
 \end{enumerate}
 
 \section{Related work}
@@ -84,8 +87,10 @@ selection only. The main experiments use 8 test subjects (5--12); the replicatio
 subject has two recordings: calibration uses the first $K$ minutes of recording A, and evaluation uses recording B,
 whose text is disjoint from A (5-gram overlap 0.6\%).
 \paragraph{Metric.} Balanced top-10 accuracy over the 50 or 250 most frequent words of the training text (chance
-20\% and 4\%). Every result is the mean of 3 independently trained decoders (seeds); gains are paired per subject,
-and 95\% confidence intervals are bootstrapped over subjects. We also report how many subjects improve.
+20\% and 4\%). Every result is the mean of 3 independently trained decoders (seeds). Gains are computed per subject against
+the same subject's zero-shot score, averaged over seeds, and their 95\% confidence intervals come from 10\,000
+bootstrap resamples of the subjects. We also report how many subjects improve. All subjects heard the same book, so
+these intervals describe the variability across people, not across texts.
 
 \section{Method}\label{s:method}
 \paragraph{Timing-free decoder.} A 3.6\,M-parameter convolutional network reads one 3\,s MEG window (306 sensors)
@@ -137,7 +142,14 @@ needs the true brain--word pairing. One minute hurts ($-1.9$). Re-estimating Bat
 nothing (+0.45 [$-0.06$, 0.99]).
 
 \subsection{Label-free alignment and its controls}\label{s:align}
-Table~\ref{t:align} shows the alignment on the same 8 subjects and decoders. It matches supervised fine-tuning at
+\begin{figure}[t]\centering
+\includegraphics[width=0.72\textwidth]{fig/calibration.pdf}
+\caption{Gain over zero-shot as a function of the new subject's calibration minutes (8 never-seen subjects, 3 seeds,
+95\% bootstrap CI over subjects; points are offset horizontally for readability). Without any label, the ridge map
+does as well as supervised fine-tuning, and better with 5 minutes; the same map fitted on randomly paired windows,
+or covariance matching alone, does not help. \texttt{scripts/plot\_paper\_fig.py}.}\label{f:calib}
+\end{figure}
+Table~\ref{t:align} and Figure~\ref{f:calib} show the alignment on the same 8 subjects and decoders. It matches supervised fine-tuning at
 every duration and is better at 5 minutes (paired difference +1.58 [0.41, 2.87]); alignment followed by fine-tuning is
 the best with 20 minutes (33.3\%, +1.60 [0.72, 2.57] over fine-tuning alone).
 \begin{table}[h]\centering\small
@@ -195,6 +207,14 @@ their $\lambda$ on our scale, so the null remains unexplained. An orthogonal (Pr
 pairs gives nothing (+0.10 [$-1.64$, 1.94]): the useful map is not a rotation of sensor space but a regression that
 also re-weights and denoises.
 
+\paragraph{Where the transfer loses signal.} To locate the remaining gap, we pass subject 0's own held-out windows
+through a round trip $R=WV$, where $V$ maps subject 0 to a test subject and $W$ maps back, both fitted on 10 minutes
+without labels. Subject 0's accuracy drops from 44.3\% to 38.8\% at 50 words (13.9\% to 10.4\% at 250 words; mean over
+3 seeds and 8 subjects): even for the training subject, the linear map loses about an eighth of the decodable signal.
+Training the decoder on data passed through such round trips, so that it becomes robust to the map's errors, does not
+help ($-0.57$ [$-1.14$, 0.05] against the same fine-tuning without them). The map, not the decoder's robustness to it,
+limits the transfer.
+
 \subsection{Negative results}\label{s:neg}
 \begin{itemize}
 \item \emph{Repeated observations.} Averaging the embeddings of up to 10 occurrences of a word gives no reliable gain
@@ -211,6 +231,22 @@ does not help (best +0.45 [$-0.62$, 1.69]; larger steps $-1.3$ to $-1.7$).
 and not after it; a hubness correction (CSLS) hurts ($-6.29$ after alignment).
 \item \emph{Seed ensembles} give no zero-shot gain (+0.27 [$-0.80$, 1.21]).
 \end{itemize}
+
+\section{Discussion}
+\paragraph{Why can a label-free map beat supervised calibration?} With 5 minutes the new subject provides about 700
+labelled windows for a 50-way task, few labels per word, and fine-tuning a 3.6\,M-parameter decoder on them is noisy.
+The ridge map uses the same windows without labels but with a dense target: for every time point of every window it
+must predict subject 0's 306 sensors, a regression with far more constraints per parameter than word classification.
+It also leaves the decoder, trained on 45 hours, untouched. This is a hypothesis consistent with the data, not a
+tested mechanism: as minutes grow, supervised fine-tuning catches up (equal at 10 minutes, better at 250 words), which
+is what one expects if label scarcity is what limits it.
+\paragraph{What the controls rule out.} The gain is not a side effect of re-normalising the inputs: covariance
+matching and BatchNorm re-estimation alone do nothing, and a map fitted on mismatched windows hurts. What the map
+transfers is the moment-by-moment correspondence between two brains listening to the same words.
+\paragraph{What would make it useful.} The round trip shows that the linear sensor-to-sensor map is the bottleneck.
+Richer maps (time-lagged, reduced-rank, or through a shared space of many subjects) are the natural next step, as is
+removing the need for the same audio, for instance by aligning on generic speech rather than on the training
+subject's exact stimulus. Imagined speech, the clinically relevant case, is not addressed here.
 
 \section{Limitations and ethics}
 The task is \emph{perceived} speech, not imagined speech. Alignment requires the new person to listen to audio that
