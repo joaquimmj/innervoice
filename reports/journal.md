@@ -137,3 +137,7 @@ sub-13…32 are prepared).
 ## 2026-11-30 — controls launched after the weekly quota reset
 - Correction: the 4 h runs are GPU-bound, not data-bound (logged step time excluded the backward pass).
 - Running: synth-shuffled and real-shuffled (seed 42, same setting as the pilot). Next: seed 43 for synth/real adjacent.
+
+## 2026-11-30 05:05 UTC — shuffled controls confirm the MEG-XL shortcut
+- Synthetic, shuffled: 20.0 % (chance). Real MEG, shuffled (timing-free MEG-XL, sub-0): 30.4 % vs 54.9 % adjacent.
+- Next: cross-subject timing-free MEG-XL ± alignment (smoke, then full), seed 43 synthetic adjacent.
