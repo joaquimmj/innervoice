@@ -222,7 +222,7 @@ t0 = time.time()
 metrics = ev.main.__wrapped__(cfg)
 out = dict(signal=SIGNAL, order=ORDER, train_pct=TRAIN_PCT, epochs=EPOCHS, eval_max=EVAL_MAX, seed=SEED,
            megxl_commit=MEGXL_COMMIT, hours=round((time.time() - t0) / 3600, 2),
-           train_step_s_median=round(sorted(step_times)[len(step_times) // 2], 2) if step_times else None,
+           fwd_step_s_median=round(sorted(step_times)[len(step_times) // 2], 2) if step_times else None,
            train_steps=len(step_times), fp16_skipped_steps=scale["skipped"], final_loss_scale=scale["s"], peak_GiB=[round(torch.cuda.max_memory_allocated(i) / 2**30, 2) for i in range(2)],
            test_metrics_at_best_val={k: float(v) for k, v in (metrics or {}).items()})
 json.dump(out, open(f"{W}/shortcut_result.json", "w"), indent=1)

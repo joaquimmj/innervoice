@@ -132,4 +132,8 @@ sub-13…32 are prepared).
 ## 2026-11-19 23:00 UTC — MEG-XL uses the timing shortcut (pilot)
 - In MEG-XL's own code, a no-brain synthetic signal read at the true word windows: 55.7 % top-10 @50; real MEG 54.9 %.
 - Next (after quota reset): shuffled non-overlapping control, 3 seeds, more data; then timing-free MEG-XL on new
-  subjects vs our alignment. Fix data loading (4 h per run instead of ~1 h). GPU this week: ~30.5 h (estimate).
+  subjects vs our alignment. Runs cost ~4.2 h each (GPU-bound: the logged step time excluded backward). GPU this week: ~30.5 h (estimate).
+
+## 2026-11-30 — controls launched after the weekly quota reset
+- Correction: the 4 h runs are GPU-bound, not data-bound (logged step time excluded the backward pass).
+- Running: synth-shuffled and real-shuffled (seed 42, same setting as the pilot). Next: seed 43 for synth/real adjacent.

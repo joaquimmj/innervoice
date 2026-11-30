@@ -194,5 +194,5 @@ on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–
   activity: the overlap of adjacent windows (true inter-word intervals) is enough.
 - MEG-XL's built-in noise baseline (independent noise per input) cannot reveal this.
 - **Limits:** one seed; 15 % of the data and 2 epochs (with all data, MEG may add more than timing); within-subject only;
-  shuffled non-overlapping control not yet run (GPU quota). Runs took 4.1–4.25 h each: data loading, not GPU
-  (6.8 s per iteration vs 1.8 s compute).
+  shuffled non-overlapping control not yet run (GPU quota). Runs took 4.1–4.25 h each: 6.8 s per iteration, consistent with Phase 1 (5.7 s per
+  full step); the 1.8 s "step time" logged by the script covers the forward pass only (backward is outside the timer).
