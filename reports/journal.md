@@ -147,3 +147,8 @@ sub-13…32 are prepared).
 ## 2026-11-30 10:55 UTC — timing-free MEG-XL on new subjects
 - Zero-shot 24.0 %, + our label-free alignment 28.5 % (+4.46, 7/8), random pairing 23.3 %. Our CNN: 26.4 / 30.7.
 - Next: seeds 43/44, MEG-XL with more sub-0 data, then MEG-XL + alignment + 10-min fine-tune.
+
+## 2026-11-30 18:50 UTC — seed 43 replicates both MEG-XL results
+- Shortcut: real MEG adjacent 55.3 % @50 vs synthetic 58.7 % (seed 42: 54.9 vs 55.7).
+- New subjects (2 seeds): zero 24.6, align 28.5 (+3.95 [+2.09, +5.30] 7/8), random pairing 23.4; our CNN 26.4 / 30.7.
+- GPU this week ~24.5 h: no more launches until the weekly reset. Next: seed 44 for all MEG-XL runs, fresh novelty check.
