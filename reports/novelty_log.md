@@ -115,3 +115,11 @@ reference data projected through subject mapping / round trip / hyperalignment.
   (geometry-conditioned hyperalignment, EEG); cross-subject predictive MEG denoising (ResearchGate 356132393);
   HBM 2023 group-level MEG decoding (states hyperalignment not applied to MEG decoding at the time).
 - A wider literature sweep is running (reports/lit_sweep_2026-11-30.md).
+
+## 2026-11-30 23:25 UTC — pre-check: richer cross-subject maps (time-lagged ridge, reduced-rank ridge)
+- Queries: time-lagged ridge cross-subject MEG alignment new subject; 2026 cross-subject MEG functional alignment reduced-rank.
+- Closest: arXiv:2607.19394 (SRM shared space, held-out subject projected without retraining; invasive recordings,
+  abstract only — full text unreachable from this container, to verify); arXiv:2510.08059 (per-subject low-rank adapters,
+  trained with labels); Zhang et al. HBM 2017 (MCCA for MEG); Ravishankar et al. 2021 (cross-subject MEG denoising).
+- Lagged / reduced-rank ridge are standard tools: used here as engineering variants, no novelty claim. Label-free
+  10-min stimulus-locked MEG alignment of a new subject for word decoding: still not found.

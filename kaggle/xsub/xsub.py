@@ -214,7 +214,7 @@ class Decoder(nn.Module):
 
     def forward(self, x, gi, pad, tf):
         if self.A is not None:
-            x = torch.einsum("ij,bjt->bit", self.A, x)
+            x = torch.einsum("ij,bjt->bit", self.A, x) if self.A.dim() == 2 else F.conv1d(x, self.A, padding=self.A.shape[-1] // 2)
         e = self.tim(tf) if self.timing_only else self.cnn(x)  # (N, D)
         h = e[gi] * (~pad)[..., None] + (self.pos.weight[None] if self.use_pos else 0)
         e = (e[gi] + self.norm(self.ctx(h, src_key_padding_mask=pad)))[~pad]  # (N, D), order of x preserved
@@ -692,7 +692,7 @@ def roundtrip_study(seed, mode):
 # calibration recording A only (never from the evaluated recording B): "center" = subtract the subject's mean output
 # embedding; "csls" = penalise candidate words close to many of the subject's embeddings (hubness): bias_c = scale *
 # mean of the CSLS_K highest cosines between word c and the calibration embeddings.
-STUDY = "roundtrip"  # or "outcal"
+STUDY = "roundtrip"  # or "outcal", "maps"
 CSLS_K = 10
 
 
@@ -725,9 +725,61 @@ def outcal_study(seed, mode):
     return out
 
 
+# v13 richer label-free maps (round-trip diagnostic: the 306x306 ridge map loses ~13 % of sub-0's own decodable signal).
+# Same paired windows as fit_alignment; variants: ridge strength, time lags (+-L samples, a 306x306x(2L+1) conv map)
+# and reduced rank (project the ridge prediction on its top-r principal directions). Variant chosen on the validation
+# subjects only; all variants also reported on the test subjects.
+MAP_VARIANTS = [("ridge", 0.01, 0, None), ("ridge", 0.1, 0, None), ("ridge", 1.0, 0, None), ("lag2", 0.1, 2, None),
+                ("lag2", 1.0, 2, None), ("lag5", 1.0, 5, None), ("rank64", 0.1, 0, 64), ("rank128", 0.1, 0, 128)]
+
+
+def lagged(x, L):
+    """(B,306,T) -> (B,306*(2L+1),T), feature c*(2L+1)+k = x[c, t+k-L] (zero padded): the layout of conv1d weights."""
+    return x if L == 0 else F.pad(x, (L, L)).unfold(-1, 2 * L + 1, 1).permute(0, 1, 3, 2).reshape(x.shape[0], -1, x.shape[-1])
+
+
+_x, _w = torch.randn(2, 306, 7), torch.randn(306, 306 * 3)  # self-check: lagged features match the conv1d weight layout
+assert torch.allclose(torch.einsum("ij,bjt->bit", _w, lagged(_x, 1)), F.conv1d(_x, _w.reshape(306, 306, 3), padding=1), atol=1e-3)
+
+
+def rich_map(src, dst, lam, L=0, rank=None):
+    d = 306 * (2 * L + 1)
+    cxx = torch.zeros(d, d, device=dev, dtype=torch.float64); cyx = torch.zeros(306, d, device=dev, dtype=torch.float64)
+    for b in range(0, len(src), 256):
+        xs, xd = lagged(batch(src[b:b + 256])[0].double(), L), batch(dst[b:b + 256])[0].double()
+        cxx += torch.einsum("bit,bjt->ij", xs, xs); cyx += torch.einsum("bit,bjt->ij", xd, xs)
+    W = cyx @ torch.linalg.inv(cxx + lam * cxx.diagonal().mean() * torch.eye(d, device=dev, dtype=torch.float64))
+    if rank:  # reduced-rank ridge: keep the top principal directions of the predicted sub-0 signal
+        u = torch.linalg.eigh(W @ cxx @ W.T)[1][:, -rank:]
+        W = u @ u.T @ W
+    return (W if L == 0 else W.reshape(306, 306, 2 * L + 1)).float()
+
+
+def maps_study(seed, mode):
+    ck = torch.load(find_model(seed, mode), map_location=dev, weights_only=False)
+    assert ck["types"] == all_types and ck["n_train_types"] == n_train_types, "checkpoint vocabulary differs from this data"
+    state, tau, out = ck["state"], ck["tau"], dict(seed=seed, mode=mode, tau=ck["tau"], per_subject={})
+    for k in val_keys + test_keys:
+        if k not in subject_recs or subject_recs[k][0]["x"].shape[1] < AUG_K * 60 * FS:
+            continue
+        ra, rb = subject_recs[k][:2]
+        cal = [(ra, [i]) for i, w in enumerate(ra["words"]) if w[1] + WIN <= AUG_K * 60 * FS]
+        ev = [(rb, [i]) for i in range(len(rb["words"]))]
+        new, ref = paired_windows(cal)
+        row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
+        for name, lam, L, rank in MAP_VARIANTS:
+            model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
+            model.A = nn.Parameter(rich_map(new, ref, lam, L, rank), requires_grad=False); recalibrate_bn(model, cal)
+            sc = score(*embed(model, None, None, segs=ev), tau, torch.Generator(device=dev).manual_seed(seed))
+            row[f"{name}_l{lam:g}"] = {n: v["bal_top10"] for n, v in sc.items() if n.startswith("top")}
+        out["per_subject"][k] = row
+        print("maps", seed, k, {a: round(b[f"top{RETRIEVAL_SIZES[0]}"], 3) for a, b in row.items() if isinstance(b, dict)}, flush=True)
+    return out
+
+
 if FROM_MODELS:
     for seed, mode in [r for r in RUNS if r[1].startswith(("single", "multi"))]:
-        result["runs"].append((outcal_study if STUDY == "outcal" else roundtrip_study)(seed, mode))
+        result["runs"].append({"outcal": outcal_study, "maps": maps_study}.get(STUDY, roundtrip_study)(seed, mode))
         json.dump(result, open(f"{OUT}/xsub_result.json", "w"), indent=1)
     sys.exit(0)
 
