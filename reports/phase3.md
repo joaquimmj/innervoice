@@ -223,3 +223,17 @@ of the sub-0 vocabulary. `cd scripts && python analyze_megxl_xsub.py ../results/
 - Timing-free MEG-XL with this amount of data is below our 3.6 M-parameter CNN on new subjects (24.6 vs 26.4 zero-shot,
   28.5 vs 30.7 aligned). Not yet a fair head-to-head: 2 seeds, MEG-XL on 15 % of the data, retrieval sets built from
   slightly different vocabularies.
+
+## 6. Label-free output calibration (`results/phase3_outcal_v1`, script commit 3debe54 + path fix) — negative
+After SATTC (arXiv:2603.20738) and CSLS. Statistics from the subject's 10-min calibration recording A only; decoders of
+phase3_emb_v1 (3 seeds), 8 test subjects, 50 words. "center" = subtract the subject's mean output embedding;
+"csls" = penalise candidate words close to many calibration embeddings (hubness).
+
+| 50 words | zero-shot | + center | + csls | + center + csls |
+|---|---|---|---|---|
+| no alignment | 26.4 | 27.1 (+0.73 [+0.09, +1.39] 6/8) | 22.7 | 24.1 (−2.27) |
+| ridge alignment 10 min | **30.7** | 30.9 (+0.14 [−0.79, +1.14] 4/8) | 24.4 (−6.29 [−7.83, −4.96] 0/8) | 26.9 (−3.78) |
+
+- At 250 words every variant is worse (align + center −0.92 [−1.55, −0.25]).
+- The align column reproduces phase3_alignment_v2 (30.7), so the pipeline is consistent. The hubness correction
+  conflicts with the decoder's word-frequency prior; centring is redundant once the input is aligned.
