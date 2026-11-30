@@ -63,7 +63,10 @@ Alignment + fine-tune & +2.26 [+0.61, +3.85] & +7.48 [+5.51, +9.33]\\\bottomrule
 \caption{28 never-seen subjects, mean of 3 seeds, 95\% bootstrap CI over subjects (results/phase3\_wide\_v1).}
 \end{table}
 % TODO: covariance-only and Procrustes controls (phase3_alignment_v2, phase3_weak_v1); calibration curve to 20 min;
-% shortcut replication table (phase2); negative results; more-data / ensemble run (phase3_data_v1, pending).
+% shortcut replication table (phase2); negative results; more-data / ensemble run (phase3_data_v1).
+% MEG-XL's own pipeline (phase3_megxl_shortcut_v1, PILOT, 1 seed): synthetic no-brain signal at true word windows
+% 55.7 vs real MEG 54.9 top-10@50 -> the broad-track reference (42.96 %) is not timing-free. Needs: shuffled controls,
+% 3 seeds, and timing-free MEG-XL on new subjects +/- alignment (megxl-xsub run) before any claim.
 
 \section{Limitations and ethics}
 % Perceived speech only; same audio required for alignment; one training subject; one book; low absolute accuracy;
