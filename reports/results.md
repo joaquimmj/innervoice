@@ -18,3 +18,5 @@
 | phase3_emb_v1 | 3 | ridge map refined toward sub-0 decoder embeddings, 8 unseen subjects, @50 | negative: best variant +0.45 [−0.62, +1.69] vs ridge at 10 min; larger steps −1.3 to −1.7 | commit 2360161 |
 | phase3_megxl_shortcut_v1 | 1 (pilot) | MEG-XL own pipeline, sub-0, 15 % train, 2 epochs, @50 | synthetic 55.7 vs real 54.9 (adjacent); shuffled: synthetic 20.0, real 30.4 (chance 20): ~70 % of MEG-XL's above-chance accuracy is timing | commit 5d8cffc |
 | phase3_megxl_xsub_v1 | 2 | timing-free MEG-XL, sub-0 → 8 new subjects, @50 | zero 24.6, align 10 min 28.5 (+3.95 [+2.09, +5.30] 7/8), random pairing 23.4 | script 839704d, results 26f5f18 + this commit |
+| phase3_outcal_v1 | 3 | label-free output centring / CSLS, 8 new subjects, @50 | align 30.7, + center 30.9 (+0.14 [−0.79, +1.14]), + csls 24.4 (−6.29) — negative | script 4b70693 |
+| phase3_roundtrip_v1 | 3 | round-trip map noise (sub-0 → k → sub-0), 8 new subjects, @50 | sub-0 44.3 → 38.8 through round trip; augft 30.5 vs plain fine-tune 31.1 (−0.57 [−1.14, +0.05]) — negative | script 4b70693 |
