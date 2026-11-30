@@ -50,6 +50,8 @@ def main():
     ap.add_argument("--slug", help="override the kernel slug (run the same script as another kernel)")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
                     help="replace the top-level line 'NAME = ...' in the pushed copy of the script")
+    ap.add_argument("--cpu", action="store_true", help="run without GPU (does not use the weekly GPU quota)")
+    ap.add_argument("--add-source", action="append", default=[], help="extra kernel source (owner/slug), e.g. saved checkpoints")
     ap.add_argument("--no-wait", action="store_true", help="push and return")
     a = ap.parse_args()
     for v in ("KAGGLE_USERNAME", "KAGGLE_KEY"):
@@ -60,6 +62,9 @@ def main():
     if a.slug:
         ref = meta["id"] = f"{os.environ['KAGGLE_USERNAME']}/{a.slug}"
         meta["title"] = a.slug
+    if a.cpu:
+        meta["enable_gpu"] = False
+    meta["kernel_sources"] = meta.get("kernel_sources", []) + a.add_source
     with tempfile.TemporaryDirectory() as tmp:  # push a copy so the tracked metadata keeps the placeholder
         shutil.copytree(a.job_dir, tmp, dirs_exist_ok=True)
         code = Path(tmp) / meta["code_file"]

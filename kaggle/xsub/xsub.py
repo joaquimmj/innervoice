@@ -600,6 +600,91 @@ def ensemble_study(tags, minutes_list):
     return dict(tags=tags, per_subject=table)
 
 
+# v11 round-trip study (CPU, no training from scratch). Hypothesis: the sub-0 decoder never saw MEG that went through a
+# cross-subject map; aligned new-subject MEG only keeps the part of sub-0's signal predictable from another brain.
+# Diagnostic: sub-0 held-out MEG passed through R = W V (sub-0 -> subject k -> sub-0, both ridge maps fitted on the
+# subject's first AUG_K minutes of shared audio). Cure "augft": fine-tune the decoder on sub-0 TRAINING MEG passed through
+# R (sub-0 labels only; the new subject contributes unlabelled MEG only), then apply the usual alignment W.
+# Controls: "plainft" = same fine-tune without R; "augother" = R of another test subject (is it subject-specific?).
+FROM_MODELS = os.environ.get("XSUB_FROM_MODELS")  # dir with model_seed{seed}_{mode}.pt (e.g. /kaggle/input/innervoice-xsub-emb)
+AUG_STEPS, AUG_LR, AUG_K, AUG_BATCH, N_SUB0_EVAL = (3, 1e-4, 1, 8, 50) if SMOKE else (200, 1e-4, 10, 128, 4000)
+
+
+def ridge_map(src, dst, lam=0.1):
+    """W (306x306) with W @ x_src ~ x_dst over paired windows (same formula as fit_alignment)."""
+    cxx, cyx = torch.zeros(306, 306, device=dev, dtype=torch.float64), torch.zeros(306, 306, device=dev, dtype=torch.float64)
+    for b in range(0, len(src), 256):
+        xs, xd = batch(src[b:b + 256])[0].double(), batch(dst[b:b + 256])[0].double()
+        cxx += torch.einsum("bit,bjt->ij", xs, xs); cyx += torch.einsum("bit,bjt->ij", xd, xs)
+    reg = lam * cxx.diagonal().mean() * torch.eye(306, device=dev, dtype=torch.float64)
+    return (cyx @ torch.linalg.inv(cxx + reg)).float()
+
+
+def finetune_through(state, R, seed):
+    """Fine-tune all decoder weights on sub-0 training windows mapped by R (None = unmapped). Returns a new state."""
+    model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
+    model.A = None if R is None else nn.Parameter(R, requires_grad=False)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=AUG_LR, weight_decay=0.0)
+    r, segs = np.random.default_rng(seed), segments(train_recs, "multi0")
+    for _ in range(AUG_STEPS):
+        x, y, gi, pad, tf = batch([segs[i] for i in r.integers(0, len(segs), AUG_BATCH)])
+        cand = torch.unique(torch.cat([y, torch.multinomial(neg_p, min(N_NEG, n_train_types)).to(dev)]))
+        loss = F.cross_entropy(model.logit_scale.exp().clamp(max=100) * model(x, gi, pad, tf) @ E[cand].T, torch.searchsorted(cand, y))
+        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+    model.A = None
+    return {k: v.detach().clone() for k, v in model.state_dict().items()}
+
+
+def sub0_score(state, R, segs, tau, seed):
+    """Held-out sub-0 accuracy, raw (R None) or through the round trip R (BatchNorm re-estimated on the mapped windows)."""
+    model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
+    if R is not None:
+        model.A = nn.Parameter(R, requires_grad=False); recalibrate_bn(model, segs[:2000])
+    sc = score(*embed(model, None, None, segs=segs), tau, torch.Generator(device=dev).manual_seed(seed))
+    return {k: v["bal_top10"] for k, v in sc.items() if k.startswith("top")}
+
+
+def roundtrip_study(seed, mode):
+    t0 = time.time()
+    ck = torch.load(f"{FROM_MODELS}/model_seed{seed}_{mode}.pt", map_location=dev, weights_only=False)
+    assert ck["types"] == all_types and ck["n_train_types"] == n_train_types, "checkpoint vocabulary differs from this data"
+    state, tau = ck["state"], ck["tau"]
+    held = segments(eval_groups["sub0_heldout"], "multi0")
+    held = [held[i] for i in sorted(np.random.default_rng(0).permutation(len(held))[:N_SUB0_EVAL])]
+    maps, out = {}, dict(seed=seed, mode=mode, tau=tau, sub0_raw=sub0_score(state, None, held, tau, seed), per_subject={})
+    for k in test_keys:
+        ra, rb = subject_recs[k][:2]
+        if ra["x"].shape[1] < AUG_K * 60 * FS:
+            continue
+        cal = [(ra, [i]) for i, w in enumerate(ra["words"]) if w[1] + WIN <= AUG_K * 60 * FS]
+        new, ref = paired_windows(cal)
+        W, V = ridge_map(new, ref), ridge_map(ref, new)
+        maps[k] = (cal, [(rb, [i]) for i in range(len(rb["words"]))], W @ V)
+    keys = list(maps)
+    plain = finetune_through(state, None, seed)
+    print("roundtrip", seed, "sub0_raw", out["sub0_raw"], f"plainft {time.time() - t0:.0f}s", flush=True)
+    for j, k in enumerate(keys):
+        cal, ev, R = maps[k]
+        other = maps[keys[(j + 1) % len(keys)]][2]
+        row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed),
+                   align=adapt_and_score(state, cal, ev, "align", 0, 0.1, tau, seed),
+                   plainft=adapt_and_score(plain, cal, ev, "align", 0, 0.1, tau, seed),
+                   augft=adapt_and_score(finetune_through(state, R, seed), cal, ev, "align", 0, 0.1, tau, seed),
+                   augother=adapt_and_score(finetune_through(state, other, seed), cal, ev, "align", 0, 0.1, tau, seed),
+                   sub0_roundtrip=sub0_score(state, R, held, tau, seed), n_cal_words=len(cal))
+        out["per_subject"][k] = row
+        print("roundtrip", seed, k, {a: round(b[f"top{RETRIEVAL_SIZES[0]}"], 3) for a, b in row.items() if isinstance(b, dict)},
+              f"{time.time() - t0:.0f}s", flush=True)
+    out["minutes"] = round((time.time() - t0) / 60, 1)
+    return out
+
+
+if FROM_MODELS:
+    for seed, mode in [r for r in RUNS if r[1].startswith(("single", "multi"))]:
+        result["runs"].append(roundtrip_study(seed, mode))
+        json.dump(result, open(f"{OUT}/xsub_result.json", "w"), indent=1)
+    sys.exit(0)
+
 for seed, mode in RUNS:
     result["runs"].append(run(seed, mode))
     result["minutes"] = round((time.time() - t_start) / 60, 1)
