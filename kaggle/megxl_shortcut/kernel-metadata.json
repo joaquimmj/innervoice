@@ -10,6 +10,7 @@
   "dataset_sources": [],
   "competition_sources": [],
   "kernel_sources": [
-    "joaquimmanjijung/innervoice-libribrain-prep"
+    "joaquimmanjijung/innervoice-libribrain-prep",
+    "joaquimmanjijung/innervoice-libribrain2-prep"
   ]
 }

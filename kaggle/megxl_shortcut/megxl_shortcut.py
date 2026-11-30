@@ -24,6 +24,9 @@ TRAIN_PCT = 0.05
 EPOCHS = 2
 EVAL_MAX = 150  # val/test segments (50 words each), fixed random subset; 0 = all
 SEED = 42
+TASKS = None  # training books of sub-0 (None = all); the cross-subject run excludes Sherlock1, the test book
+XSUB_SUBJECTS = []  # new subjects evaluated after training on Sherlock1 ses-12 (needs SIGNAL="real")
+CAL_MIN, LAM = 10, 0.1  # minutes of the new subject's ses-11 used for the label-free ridge map, ridge strength
 MEGXL_COMMIT = "97da04171d22e8fe4822cfeb3047a57ecf86b318"
 W = "/kaggle/working"
 os.environ["WANDB_MODE"] = "disabled"
@@ -47,8 +50,11 @@ from brainstorm.data.libribrain_word_aligned_dataset import LibriBrainWordAligne
 assert torch.cuda.device_count() >= 2, "needs 2 GPUs (T4 x2)"
 roots = glob.glob("/kaggle/input/**/meg_sensors_information.json", recursive=True)
 assert roots, "prep output not mounted (kernel_sources: innervoice-libribrain-prep)"
-data_root = os.path.dirname(roots[0])
-cache_dir = os.path.join(os.path.dirname(data_root), "cache")
+subjects_of = {os.path.dirname(r): {os.path.basename(p).split("_")[0] for p in
+               glob.glob(f"{os.path.dirname(r)}/serialized/*/derivatives/serialised/*.h5")} for r in roots}
+data_root = next(r for r, subs in subjects_of.items() if "sub-0" in subs)
+cache_of = lambda root: os.path.join(os.path.dirname(root), "cache")
+cache_dir = cache_of(data_root)
 ckpt = hf_hub_download("pnpl/MEG-XL", "meg-xl-med-v2.ckpt", local_dir="/tmp/ckpt")
 
 
@@ -216,7 +222,14 @@ with initialize_config_dir(config_dir=f"{src}/configs", version_base=None):
         f"data.root={data_root}", f"data.cache_dir={cache_dir}", "data.use_hashed_split=false",
         f"data.train_sessions={ses(range(1, 9))}", f"data.val_sessions={ses([9])}", f"data.test_sessions={ses([10])}",
         f"data.train_pct={TRAIN_PCT}", f"training.num_epochs={EPOCHS}", "training.num_workers=3",
-        f"seed={SEED}", f"logging.save_dir={W}/run", "t5.cache_dir=/tmp/t5_cache"])
+        f"seed={SEED}", f"logging.save_dir={W}/run", "t5.cache_dir=/tmp/t5_cache"]
+        + ([f"data.tasks=[{','.join(TASKS)}]"] if TASKS else []))
+held = {}
+_tae = ev.train_and_evaluate
+def keep_models(model, mlp, *a, **k):  # keep handles on the trained modules for the cross-subject evaluation
+    held.update(model=model, mlp=mlp)
+    return _tae(model, mlp, *a, **k)
+ev.train_and_evaluate = keep_models
 
 t0 = time.time()
 metrics = ev.main.__wrapped__(cfg)
@@ -225,6 +238,106 @@ out = dict(signal=SIGNAL, order=ORDER, train_pct=TRAIN_PCT, epochs=EPOCHS, eval_
            fwd_step_s_median=round(sorted(step_times)[len(step_times) // 2], 2) if step_times else None,
            train_steps=len(step_times), fp16_skipped_steps=scale["skipped"], final_loss_scale=scale["s"], peak_GiB=[round(torch.cuda.max_memory_allocated(i) / 2**30, 2) for i in range(2)],
            test_metrics_at_best_val={k: float(v) for k, v in (metrics or {}).items()})
+
+
+# --- cross-subject evaluation: zero-shot vs label-free ridge alignment to sub-0 (same recipe as kaggle/xsub) ---
+def make_ds(root, subjects, sessions, wps):
+    return DS(data_root=root, subjects=subjects, sessions=sessions, tasks=["Sherlock1"], segment_length=3.0 * wps,
+              subsegment_duration=3.0, words_per_segment=wps, window_onset_offset=-0.5, cache_dir=cache_of(root),
+              max_channel_dim=306, allow_incomplete_segments=True)
+
+
+def zdata(h):
+    assert h.attrs["sample_freq"] == 50, "cache expected at 50 Hz"
+    x = h["data"][:].astype(np.float64)
+    q75, q50, q25 = np.percentile(x, [75, 50, 25], axis=1, keepdims=True)
+    return np.clip((x - q50) / np.maximum(q75 - q25, 1e-30), -10, 10)  # per-recording, label-free
+
+
+def timeline(ds, i):  # (word, first window sample) in temporal order; single-word groups, so shuffling is harmless
+    return sorted(((g[0]["word"], int(round(g[0]["window_start"] * 50))) for g in ds.word_groups[i]), key=lambda t: t[1])
+
+
+class ArrayH5:
+    def __init__(self, h, x):
+        self.h, self.attrs, self.x = h, h.attrs, x
+
+    def __getitem__(self, k):
+        return self.x if k == "data" else self.h[k]
+
+    def close(self):
+        self.h.close()
+
+
+@torch.no_grad()
+def decode(ds, model, mlp):
+    out = []
+    for i in range(len(ds)):
+        s = ds[i]
+        xyz = s["sensor_xyzdir"][None].cuda()
+        with torch.autocast("cuda", dtype=torch.float16):
+            f = model(s["meg"][None].cuda(), xyz[..., :3], xyz[..., 3:], s["sensor_types"][None].cuda(),
+                      s["sensor_mask"][None].cuda(), apply_mask=False)["features"]
+        for w, b in zip(s["words"], s["subsegment_boundaries"]):
+            a, e = ev.map_raw_to_encoded_timesteps(b["start_sample"], b["end_sample"])
+            out.append((w, mlp(f[0, :, a:e, :]).float().cpu()))
+    return out
+
+
+def balanced_topk(dec, words, cand, k):
+    rows = [(words.index(w), z) for w, z in dec if w in words]
+    y = torch.tensor([r for r, _ in rows])
+    z = torch.nn.functional.normalize(torch.stack([z for _, z in rows]), dim=-1)
+    hit = ((z @ cand.T).topk(k, dim=-1).indices == y[:, None]).any(-1).float()
+    return float(torch.stack([hit[y == c].mean() for c in y.unique()]).mean()), len(rows)
+
+
+def xsub_eval():
+    assert SIGNAL == "real"
+    model, mlp = held["model"].eval(), held["mlp"].eval()
+    ck = torch.load(f"{W}/run/checkpoint_best.pt", map_location="cpu", weights_only=False)
+    ev._load_model_state_dict(model, ck["criss_cross_state_dict"]); mlp.load_state_dict(ck["word_mlp_state_dict"])
+    npz = np.load(f"{W}/run/target_embeddings.npz")
+    vocab, emb = [str(w) for w in npz["words"]], torch.tensor(npz["target_embeddings"])
+    ref_ds = make_ds(data_root, ["sub-0"], None, 1)  # sub-0's recordings of the shared book: alignment target only
+    index, ref_x = {}, [zdata(h) for h in ref_ds.file_handles]
+    for i in range(len(ref_ds.recordings)):
+        tl = timeline(ref_ds, i)
+        for j in range(len(tl) - 5):
+            key = tuple(w for w, _ in tl[j:j + 6])
+            index[key] = None if key in index else (i, tl[j][1])
+    res = dict(n_vocab=len(vocab), per_subject={})
+    for k in XSUB_SUBJECTS:
+        sub, root = f"sub-{k}", next(r for r, subs in subjects_of.items() if f"sub-{k}" in subs)
+        cal = make_ds(root, [sub], ["ses-11"], 1)
+        xc, tl = zdata(cal.file_handles[0]), timeline(cal, 0)
+        pairs = [(s0, index[key]) for j, (_, s0) in enumerate(tl[:-5]) if s0 < CAL_MIN * 60 * 50
+                 and (key := tuple(w for w, _ in tl[j:j + 6])) in index and index[key]]
+        Xn = np.stack([xc[:, s:s + 150] for s, _ in pairs])
+        X0 = np.stack([ref_x[i][:, s:s + 150] for _, (i, s) in pairs])
+        cxx = np.einsum("bit,bjt->ij", Xn, Xn)
+        reg = LAM * np.trace(cxx) / 306 * np.eye(306)
+        maps = {"align": np.einsum("bit,bjt->ij", X0, Xn) @ np.linalg.inv(cxx + reg)}
+        X0s = X0[np.random.default_rng(7).permutation(len(X0))]  # control: same windows, random pairing
+        maps["alignshuf"] = np.einsum("bit,bjt->ij", X0s, Xn) @ np.linalg.inv(cxx + reg)
+        test = make_ds(root, [sub], ["ses-12"], 50)
+        raw, xt = test.file_handles[0], zdata(test.file_handles[0])
+        row = dict(n_pairs=len(pairs))
+        for name, Wm in [("zero", None)] + list(maps.items()):
+            test.file_handles[0] = raw if Wm is None else ArrayH5(raw, (Wm @ xt).astype(np.float32))
+            dec = decode(test, model, mlp)
+            for n in (50, 250):
+                cand = torch.nn.functional.normalize(emb[:n], dim=-1)
+                row[f"{name}_top10_{n}"], row[f"{name}_n_{n}"] = balanced_topk(dec, vocab[:n], cand, 10)
+        test.file_handles[0] = raw
+        res["per_subject"][sub] = row
+        print(sub, row, flush=True)
+        json.dump(res, open(f"{W}/xsub_partial.json", "w"), indent=1)
+    return res
+
+
+if XSUB_SUBJECTS:
+    out["xsub"] = xsub_eval()
 json.dump(out, open(f"{W}/shortcut_result.json", "w"), indent=1)
 print(json.dumps(out, indent=1))
 for p in glob.glob(f"{W}/run/**/*", recursive=True):  # drop checkpoints (GBs), keep logs/metrics
