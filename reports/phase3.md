@@ -188,7 +188,7 @@ on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–
 | input | balanced top-10 @50 (chance 20) | @250 (chance 4) |
 |---|---|---|
 | synthetic AR(1) noise read at the true word windows (no brain data) | **55.7** (seed 43: 58.7) | **18.7** (seed 43: 18.0) |
-| real MEG | 54.9 | 17.9 |
+| real MEG | 54.9 (seed 43: 55.3) | 17.9 (seed 43: 16.6) |
 | synthetic, shuffled non-overlapping words | 20.0 | 4.1 |
 | real MEG, shuffled non-overlapping words (timing-free) | **30.4** | **7.8** |
 
@@ -197,7 +197,8 @@ on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–
 - Shuffling the words (no overlapping windows) puts the synthetic signal exactly at chance and takes real MEG
   from 54.9 to 30.4: ~24.5 of the 34.9 points above chance come from word timing, not brain activity.
 - MEG-XL's built-in noise baseline (independent noise per input) cannot reveal this.
-- **Limits:** one seed; 15 % of the data and 2 epochs (with all data, MEG may add more than timing); within-subject only;
+- Seed 43 replicates both adjacent rows: synthetic 58.7 vs real 55.3 @50 (18.0 vs 16.6 @250).
+- **Limits:** 2 seeds for adjacent rows, 1 for shuffled; 15 % of the data and 2 epochs (with all data, MEG may add more than timing); within-subject only;
   shuffled controls: seed 42 only. Runs took 4.1–4.25 h each: 6.8 s per iteration, consistent with Phase 1 (5.7 s per
   full step); the 1.8 s "step time" logged by the script covers the forward pass only (backward is outside the timer).
 
