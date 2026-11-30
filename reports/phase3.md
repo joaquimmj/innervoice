@@ -223,3 +223,33 @@ of the sub-0 vocabulary. `cd scripts && python analyze_megxl_xsub.py ../results/
 - Timing-free MEG-XL with this amount of data is below our 3.6 M-parameter CNN on new subjects (24.6 vs 26.4 zero-shot,
   28.5 vs 30.7 aligned). Not yet a fair head-to-head: 2 seeds, MEG-XL on 15 % of the data, retrieval sets built from
   slightly different vocabularies.
+
+## 6. Label-free output calibration (`results/phase3_outcal_v1`, script commit 3debe54 + path fix) — negative
+After SATTC (arXiv:2603.20738) and CSLS. Statistics from the subject's 10-min calibration recording A only; decoders of
+phase3_emb_v1 (3 seeds), 8 test subjects, 50 words. "center" = subtract the subject's mean output embedding;
+"csls" = penalise candidate words close to many calibration embeddings (hubness).
+
+| 50 words | zero-shot | + center | + csls | + center + csls |
+|---|---|---|---|---|
+| no alignment | 26.4 | 27.1 (+0.73 [+0.09, +1.39] 6/8) | 22.7 | 24.1 (−2.27) |
+| ridge alignment 10 min | **30.7** | 30.9 (+0.14 [−0.79, +1.14] 4/8) | 24.4 (−6.29 [−7.83, −4.96] 0/8) | 26.9 (−3.78) |
+
+- At 250 words every variant is worse (align + center −0.92 [−1.55, −0.25]).
+- The align column reproduces phase3_alignment_v2 (30.7), so the pipeline is consistent. The hubness correction
+  conflicts with the decoder's word-frequency prior; centring is redundant once the input is aligned.
+
+## 7. Round-trip map noise (`results/phase3_roundtrip_v1`, script commit 4b70693, CPU) — negative
+R = W·V maps sub-0 → subject k → sub-0 (two label-free ridge maps, 10-min calibration). Diagnostic: score sub-0's
+held-out windows through R. "augft": fine-tune the phase3_emb_v1 decoder (200 steps, lr 1e-4) on sub-0 training windows
+passed through R, then apply W. Controls: "plainft" (same fine-tune without R), "augother" (R of another test subject).
+3 seeds, 8 test subjects, per-subject means over seeds, paired bootstrap 95 % CI.
+
+| 50 words | zero | align | plainft | augft | augother |
+|---|---|---|---|---|---|
+| 8 new subjects | 26.4 | 30.7 | 31.1 | 30.5 | 31.0 |
+
+- augft − plainft −0.57 [−1.14, +0.05] 2/8; augft − augother −0.53 [−1.16, +0.07] 2/8; at 250 words all ±0.01.
+- Plain fine-tuning gives a small gain at 250 words (+0.26 [+0.06, +0.50] 7/8), not at 50 (+0.37 [−0.18, +1.10]).
+- Diagnostic: sub-0 held-out 44.3 % raw → 38.8 % through R (mean of 3 seeds × 8 subjects; 250 words 13.9 → 10.4).
+  The linear map loses ~13 % of the decodable signal even for the training subject: the map, not the decoder's
+  robustness to map noise, limits transfer. Next lever is a richer map (time-lagged / reduced-rank / group space).

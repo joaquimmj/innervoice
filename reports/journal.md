@@ -156,3 +156,7 @@ sub-13…32 are prepared).
 ## 2026-11-30 19:10 UTC — novelty refresh: MEG-XL shortcut already published
 - arXiv:2611.37568 (27 Nov) shows MEG-XL on Gaussian noise ≈ brain. Our §4 is now an independent replication, not a claim.
 - Our remaining contribution: label-free 10-min alignment for new subjects, timing-free, transfers to MEG-XL. Still unpublished as far as found.
+
+## 2026-11-30 23:10 UTC — round-trip study (CPU, 3 seeds): negative
+- Training through round-trip map noise does not help (−0.57 vs plain fine-tune). Diagnostic: round trip costs sub-0
+  5.5 of 44.3 points, so the linear ridge map is the bottleneck. Next: time-lagged / group-space maps (CPU).
