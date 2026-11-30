@@ -62,3 +62,10 @@ def test_xsub_smoke(tmp_path):
     row = rt[0]["per_subject"]["sub5"]
     assert set(row) == {"zero", "align", "plainft", "augft", "augother", "sub0_roundtrip", "n_cal_words"}
     assert 0 <= row["augft"]["top5"] <= 1 and "top5" in rt[0]["sub0_raw"]
+    code = (ROOT / "kaggle" / "xsub" / "xsub.py").read_text().replace('STUDY = "roundtrip"', 'STUDY = "outcal"')
+    (tmp_path / "xsub_outcal.py").write_text(code)
+    r = subprocess.run([sys.executable, str(tmp_path / "xsub_outcal.py")], env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-3000:]
+    oc = json.loads((tmp_path / "xsub_result.json").read_text())["runs"][0]["per_subject"]["sub5"]
+    assert set(oc) == {f"{b}{v}" for b in ("zero", "align") for v in ("", "_center", "_csls", "_center_csls")}
+    assert all(0 <= x["top5"] <= 1 for x in oc.values())
