@@ -152,3 +152,7 @@ sub-13…32 are prepared).
 - Shortcut: real MEG adjacent 55.3 % @50 vs synthetic 58.7 % (seed 42: 54.9 vs 55.7).
 - New subjects (2 seeds): zero 24.6, align 28.5 (+3.95 [+2.09, +5.30] 7/8), random pairing 23.4; our CNN 26.4 / 30.7.
 - GPU this week ~24.5 h: no more launches until the weekly reset. Next: seed 44 for all MEG-XL runs, fresh novelty check.
+
+## 2026-11-30 19:10 UTC — novelty refresh: MEG-XL shortcut already published
+- arXiv:2611.37568 (27 Nov) shows MEG-XL on Gaussian noise ≈ brain. Our §4 is now an independent replication, not a claim.
+- Our remaining contribution: label-free 10-min alignment for new subjects, timing-free, transfers to MEG-XL. Still unpublished as far as found.

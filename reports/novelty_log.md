@@ -88,3 +88,20 @@ Read in full (pdftotext): arXiv 2609.40359 (shortcut paper), 2609.03231 (PNPL 20
 - rohit-ravi2: timing twins of their own decoder, no MEG-XL shortcut test found.
 Verdict: untested to our knowledge. Test: shared-synthetic vs real MEG × adjacent vs shuffled-non-overlapping grouping,
 inside MEG-XL's own code (kaggle/megxl_shortcut). Not searched: bioRxiv, OpenReview, Scholar, Kaggle discussions.
+
+## 2026-11-30 19:10 UTC — refresh before reporting the MEG-XL results (rule 1)
+Queries (arXiv/web): "MEG-XL timing shortcut overlapping windows", "MEG cross-subject functional alignment shared stimulus
+label-free calibration LibriBrain", "PNPL 2026 winners".
+- **ALREADY DONE — MEG-XL timing shortcut.** Zhang, Li, Wu, Zhang, "Temporal shortcuts confound non-invasive auditory
+  language decoding and motivate shortcut-free evaluation", arXiv:2611.37568 (27 Nov 2026; read: abstract, §2.1, §2.3, §5).
+  They fine-tune MEG-XL and a CNN-Transformer on Gaussian noise read at the true onsets (Gwilliams, LibriBrain, Broderick):
+  noise 63.2 vs brain 63.7 balanced top-10; duration-only inputs 60.9 / 29.8 @50/@250; constant inputs at chance;
+  onset jitter; proposed frame-level shortcut-free protocol. Code: github.com/holdmeplease/temporal-shortcut (not read).
+  → STOP claiming this as novel. Our phase3 §4 becomes an independent replication (different noise: AR(1) per
+  recording; different control: shuffled non-overlapping words instead of jitter). Their cross-subject split (LibriBrain
+  20/4/8) is used for sentence decoding, with no calibration or alignment.
+- Not overlapping: Yang & Duan, "MEG2text", arXiv:2611.34686 (25 Nov 2026; abstract + grep): within-subject, keeps
+  overlapping windows, 64.12 % top-10 balanced; states unseen participants are not evaluated.
+- Label-free stimulus-locked alignment of new subjects for a timing-free MEG word decoder: still not found.
+  Closest known: rohit-ravi2/libribrain-2026 (per-subject input layers, Sinkhorn balancing on unlabelled rows; see P1b).
+- PNPL 2026 winners: not found in search results; re-check the official page before any announcement.

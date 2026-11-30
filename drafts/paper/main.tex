@@ -30,13 +30,14 @@ calibration-light speech interfaces.
 
 \section{Introduction}
 % TODO: motivation (ALS, locked-in), gap: new subjects + no timing shortcut + minutes of data.
-% Contributions: (1) replication of the timing shortcut with top-10 @50/@250 and a shift vs random-time control;
+% Contributions: (1) replication of the timing shortcut (also shown for MEG-XL by zhang2026temporal) with top-10 @50/@250 and a shift vs random-time control;
 % (2) a seeded, text-disjoint calibration curve for a timing-free decoder on 28 unseen subjects;
 % (3) label-free stimulus-locked alignment beats supervised calibration at 5 min, with pairing and covariance controls;
 % (4) documented negative results; (5) MEG-XL fine-tuning on two 16 GB GPUs (appendix).
 
 \section{Related work}
-% Contextual word decoding \cite{dascoli2025} [to verify]; MEG-XL \cite{megxl}; timing shortcut \cite{jayalath2026shortcuts};
+% Contextual word decoding \cite{dascoli2025} [to verify]; MEG-XL \cite{megxl}; timing shortcut \cite{jayalath2026shortcuts,zhang2026temporal};
+% MEG2text \cite{meg2text} (within-subject, overlapping windows);
 % LibriBrain100 and the PNPL 2026 competition \cite{libribrain100,pnpl2026};
 % functional alignment / hyperalignment: fMRI decoder reuse via ridge to a reference subject \cite{ferrante2024} [abstract read],
 % Haxby 2011, Chen 2015 (SRM), Thual 2023, Heo 2026 (ECoG) [to verify];
@@ -64,9 +65,9 @@ Alignment + fine-tune & +2.26 [+0.61, +3.85] & +7.48 [+5.51, +9.33]\\\bottomrule
 \end{table}
 % TODO: covariance-only and Procrustes controls (phase3_alignment_v2, phase3_weak_v1); calibration curve to 20 min;
 % shortcut replication table (phase2); negative results; more-data / ensemble run (phase3_data_v1).
-% MEG-XL's own pipeline (phase3_megxl_shortcut_v1, PILOT, 1 seed): synthetic no-brain signal at true word windows
-% 55.7 vs real MEG 54.9 top-10@50 -> the broad-track reference (42.96 %) is not timing-free. Needs: shuffled controls,
-% 3 seeds, and timing-free MEG-XL on new subjects +/- alignment (megxl-xsub run) before any claim.
+% MEG-XL shortcut (phase3_megxl_shortcut_v1, 2 seeds): REPLICATION of zhang2026temporal, not a contribution.
+% Timing-free MEG-XL on 8 new subjects (phase3_megxl_xsub_v1, 2 seeds, @50): zero 24.6, align 10 min 28.5
+% (+3.95 [+2.09, +5.30] 7/8), random pairing 23.4 -> the alignment transfers to a pre-trained model. Needs seed 44.
 
 \section{Limitations and ethics}
 % Perceived speech only; same audio required for alignment; one training subject; one book; low absolute accuracy;
@@ -83,5 +84,7 @@ Alignment + fine-tune & +2.26 [+0.61, +3.85] & +7.48 [+5.51, +9.33]\\\bottomrule
 \bibitem{pnpl2026} The 2026 PNPL competition. arXiv:2609.03231, 2026.
 \bibitem{ferrante2024} M.~Ferrante et al. Through their eyes: multi-subject brain decoding with simple alignment techniques. arXiv:2309.00627 [to verify].
 \bibitem{dascoli2025} S.~d'Ascoli et al. Decoding individual words from non-invasive brain recordings. Nat.\ Commun.\ 2025 [to verify].
+\bibitem{zhang2026temporal} C.~Zhang, B.~Li, W.~Wu, C.~Zhang. Temporal shortcuts confound non-invasive auditory language decoding and motivate shortcut-free evaluation. arXiv:2611.37568, 2026.
+\bibitem{meg2text} Y.~Yang, Y.~Duan. MEG2text: Beyond Alignment in Non-Invasive Brain-to-Text. arXiv:2611.34686, 2026.
 \end{thebibliography}
 \end{document}

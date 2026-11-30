@@ -179,7 +179,11 @@ only 6–24 min each (≈5 h in total against 45 h of sub-0).
   performance (38–48 % at 50 words on held-out sub-0 recordings).
 - Novelty of the calibration result: not yet checked (rule 1).
 
-## 4. MEG-XL's own word decoder and the timing shortcut (`results/phase3_megxl_shortcut_v1`, commit 5d8cffc) — pilot
+## 4. MEG-XL's own word decoder and the timing shortcut (`results/phase3_megxl_shortcut_v1`, commit 5d8cffc) — independent replication
+**Not novel:** Zhang et al., arXiv:2611.37568 (27 Nov 2026) already showed that MEG-XL reaches brain-level accuracy on
+Gaussian noise read at the true onsets (see novelty_log 2026-11-30 19:10). The rows below are an independent replication
+with a different noise model (AR(1) per recording) and a different control (shuffled non-overlapping words).
+
 MEG-XL's 150 s inputs are 50 concatenated 3 s windows of consecutive words (overlapping in real time); its encoder
 attends across all of them. We ran MEG-XL's own fine-tuning code (pinned commit, fp16 encoder / fp32 head on 2×T4)
 on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–7), 15 % of the training segments,
@@ -196,7 +200,7 @@ on sub-0, session split (train ses-1..8, val ses-9, test ses-10 of Sherlock 1–
   activity: the overlap of adjacent windows (true inter-word intervals) is enough.
 - Shuffling the words (no overlapping windows) puts the synthetic signal exactly at chance and takes real MEG
   from 54.9 to 30.4: ~24.5 of the 34.9 points above chance come from word timing, not brain activity.
-- MEG-XL's built-in noise baseline (independent noise per input) cannot reveal this.
+- MEG-XL's built-in noise baseline (independent noise per input) cannot reveal this (consistent with Zhang et al. 2026).
 - Seed 43 replicates both adjacent rows: synthetic 58.7 vs real 55.3 @50 (18.0 vs 16.6 @250).
 - **Limits:** 2 seeds for adjacent rows, 1 for shuffled; 15 % of the data and 2 epochs (with all data, MEG may add more than timing); within-subject only;
   shuffled controls: seed 42 only. Runs took 4.1–4.25 h each: 6.8 s per iteration, consistent with Phase 1 (5.7 s per
