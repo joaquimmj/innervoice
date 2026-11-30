@@ -105,3 +105,13 @@ label-free calibration LibriBrain", "PNPL 2026 winners".
 - Label-free stimulus-locked alignment of new subjects for a timing-free MEG word decoder: still not found.
   Closest known: rohit-ravi2/libribrain-2026 (per-subject input layers, Sinkhorn balancing on unlabelled rows; see P1b).
 - PNPL 2026 winners: not found in search results; re-check the official page before any announcement.
+
+## 2026-11-30 21:05 UTC — before the round-trip augmentation study (rule 1)
+Method: fine-tune the sub-0 decoder on sub-0 MEG passed through R = W·V (sub-0 → new subject → sub-0, ridge maps fitted
+label-free on 10 min of shared audio), then apply the usual alignment W. Query: cross-subject MEG/EEG decoder fine-tuned on
+reference data projected through subject mapping / round trip / hyperalignment.
+- Not found as such. Related (titles/snippets only, to verify): Ferrante et al. (fMRI alignment, already cited);
+  CHORUS, arXiv:2611.24364 (population relay for unseen subjects, visual decoding); hTSMNet bioRxiv 2026.11.08.765221
+  (geometry-conditioned hyperalignment, EEG); cross-subject predictive MEG denoising (ResearchGate 356132393);
+  HBM 2023 group-level MEG decoding (states hyperalignment not applied to MEG decoding at the time).
+- A wider literature sweep is running (reports/lit_sweep_2026-11-30.md).
