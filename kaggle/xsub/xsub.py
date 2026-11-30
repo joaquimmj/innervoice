@@ -610,6 +610,15 @@ FROM_MODELS = os.environ.get("XSUB_FROM_MODELS")  # dir with model_seed{seed}_{m
 AUG_STEPS, AUG_LR, AUG_K, AUG_BATCH, N_SUB0_EVAL = (3, 1e-4, 1, 8, 50) if SMOKE else (200, 1e-4, 10, 128, 4000)
 
 
+def find_model(seed, mode):
+    """Kaggle mounts kernel outputs at a version-dependent path under /kaggle/input: search below FROM_MODELS's parent."""
+    name = f"model_seed{seed}_{mode}.pt"
+    hits = sorted(glob.glob(f"{FROM_MODELS}/**/{name}", recursive=True) or glob.glob(f"{INPUT}/**/{name}", recursive=True))
+    assert hits, f"{name} not found under {FROM_MODELS} or {INPUT}"
+    print("checkpoint", hits[0], flush=True)
+    return hits[0]
+
+
 def ridge_map(src, dst, lam=0.1):
     """W (306x306) with W @ x_src ~ x_dst over paired windows (same formula as fit_alignment)."""
     cxx, cyx = torch.zeros(306, 306, device=dev, dtype=torch.float64), torch.zeros(306, 306, device=dev, dtype=torch.float64)
@@ -646,7 +655,7 @@ def sub0_score(state, R, segs, tau, seed):
 
 def roundtrip_study(seed, mode):
     t0 = time.time()
-    ck = torch.load(f"{FROM_MODELS}/model_seed{seed}_{mode}.pt", map_location=dev, weights_only=False)
+    ck = torch.load(find_model(seed, mode), map_location=dev, weights_only=False)
     assert ck["types"] == all_types and ck["n_train_types"] == n_train_types, "checkpoint vocabulary differs from this data"
     state, tau = ck["state"], ck["tau"]
     held = segments(eval_groups["sub0_heldout"], "multi0")
@@ -689,7 +698,7 @@ CSLS_K = 10
 
 @torch.no_grad()
 def outcal_study(seed, mode):
-    ck = torch.load(f"{FROM_MODELS}/model_seed{seed}_{mode}.pt", map_location=dev, weights_only=False)
+    ck = torch.load(find_model(seed, mode), map_location=dev, weights_only=False)
     assert ck["types"] == all_types and ck["n_train_types"] == n_train_types, "checkpoint vocabulary differs from this data"
     state, tau, out = ck["state"], ck["tau"], dict(seed=seed, mode=mode, tau=ck["tau"], per_subject={})
     gen = lambda: torch.Generator(device=dev).manual_seed(seed)
