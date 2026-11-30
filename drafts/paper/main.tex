@@ -1,90 +1,263 @@
-% DRAFT — not for submission. Numbers come from results/phase3_*; regenerate with scripts/analyze_calibration.py.
-% Every reference marked [to verify] must be read in full before submission.
+% Preprint. Numbers come from results/phase2_* and results/phase3_*; see reports/results.md for the command that
+% reproduces each of them.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{booktabs,hyperref}
+\usepackage{booktabs,amsmath,amssymb,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\emergencystretch=2em
 \title{Ten Minutes of Shared Listening: Label-Free Functional Alignment\\ for Timing-Free MEG Word Decoding in New Subjects}
 \author{Joaquim Manji-Jung\\ Paris}
-\date{Draft, November 2026}
+\date{December 2026\\[2pt] {\small Preprint, not peer reviewed}}
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Non-invasive decoders of heard words are usually trained and tested on the same person, and recent work showed
 that much of the reported accuracy of contextual decoders comes from word timing leaked by overlapping input
-windows rather than from brain activity \cite{jayalath2026shortcuts}. We study the setting that matters for
-patients: a \emph{new} person, a decoder free of the timing shortcut, and a few minutes of calibration.
+windows rather than from brain activity \cite{jayalath2026shortcuts,zhang2026temporal}. We study the setting that
+matters for patients: a \emph{new} person, a decoder free of the timing shortcut, and a few minutes of calibration.
 On LibriBrain100 \cite{libribrain100}, a decoder trained on one subject and applied one word window at a time
 transfers weakly to 28 never-seen subjects (24.9\% balanced top-10 accuracy over 50 words, chance 20\%).
 Supervised fine-tuning on the new subject's first minutes helps (+2.7 points with 5 minutes, +6.3 with 10).
 Because all subjects heard the same audiobook, we instead fit a linear ridge map from the new subject's sensors to
 the training subject's sensors on stimulus-locked windows of the shared audio, using no word labels and no decoder
-training. This gives +4.4 points with 5 minutes (24/28 subjects improved) and +6.5 with 10 minutes, significantly
-better than supervised fine-tuning at 5 minutes (+1.7 [0.5, 2.9]). Controls show that the gain requires
-stimulus-locked correspondence: the same map fitted on randomly paired windows lowers accuracy (−2.9), and matching
-sensor covariances alone has no effect. Combined with fine-tuning, 10 minutes reach 32.0\%. We also report negative
-results (repeated observations, more short-recording training subjects, label-free normalisation) and an
-independent replication of the timing shortcut. Absolute accuracy remains low; we discuss what this implies for
-calibration-light speech interfaces.
+training. This gives +4.4 points with 5 minutes (24 of 28 subjects improve) and +6.5 with 10 minutes,
+significantly better than supervised fine-tuning at 5 minutes (+1.7 [0.5, 2.9]). Controls show that the gain
+requires stimulus-locked correspondence: the same map fitted on randomly paired windows lowers accuracy ($-2.9$),
+and matching sensor covariances alone has no effect. Alignment followed by fine-tuning reaches 32.0\% with
+10 minutes, and the map transfers to the pre-trained MEG-XL model (+4.0 points on 8 new subjects). We also report
+negative results and an independent replication of the timing shortcut. Absolute accuracy remains low.
 \end{abstract}
 
 \section{Introduction}
-% TODO: motivation (ALS, locked-in), gap: new subjects + no timing shortcut + minutes of data.
-% Contributions: (1) replication of the timing shortcut (also shown for MEG-XL by zhang2026temporal) with top-10 @50/@250 and a shift vs random-time control;
-% (2) a seeded, text-disjoint calibration curve for a timing-free decoder on 28 unseen subjects;
-% (3) label-free stimulus-locked alignment beats supervised calibration at 5 min, with pairing and covariance controls;
-% (4) documented negative results; (5) MEG-XL fine-tuning on two 16 GB GPUs (appendix).
+A speech interface for people who cannot speak, such as patients with ALS or in a locked-in state, would ideally be
+non-invasive and usable after a short session with each new user. Two obstacles stand in the way. First, brain
+signals differ between people, so a decoder trained on one person transfers poorly to another, and the new
+person cannot provide hours of labelled data. Second, recent work showed that word decoders fed with overlapping,
+word-locked windows can read the intervals between words, and hence word identity, from the windows' timing alone:
+a model that never sees brain data reaches the accuracy of the brain-based one
+\cite{jayalath2026shortcuts,zhang2026temporal}. A decoder that is meant to read the brain must therefore be
+evaluated one word window at a time, and at that level the signal is much weaker.
+
+We ask how much a few minutes of a new person's data can recover in this honest setting, and whether those
+minutes need word labels. Our setting is LibriBrain100 \cite{libribrain100}: one subject with about 45 hours of MEG
+while listening to Sherlock Holmes audiobooks, and 32 further subjects with shorter recordings of the same first
+book. Our contributions are:
+\begin{enumerate}
+\item an independent replication of the timing shortcut, for our own decoders and for MEG-XL \cite{megxl}
+(Section~\ref{s:shortcut}; this replicates \cite{jayalath2026shortcuts,zhang2026temporal} and is not claimed as new);
+\item a seeded, text-disjoint calibration curve for a timing-free decoder on never-seen subjects, with
+bootstrap confidence intervals and a shuffled-label control (Section~\ref{s:calib});
+\item label-free functional alignment: a ridge map from the new subject to the training subject, fitted on
+windows paired through the shared audio, matches or beats supervised fine-tuning with 5 to 10 minutes, with
+controls that isolate the role of stimulus-locked pairing, a replication on 28 subjects and a transfer to MEG-XL
+(Sections~\ref{s:align}--\ref{s:megxl});
+\item an analysis of why the same recipe was reported as a null on LibriBrain in a public repository
+(Section~\ref{s:null}), and documented negative results (Section~\ref{s:neg}).
+\end{enumerate}
 
 \section{Related work}
-% Contextual word decoding \cite{dascoli2025} [to verify]; MEG-XL \cite{megxl}; timing shortcut \cite{jayalath2026shortcuts,zhang2026temporal};
-% MEG2text \cite{meg2text} (within-subject, overlapping windows);
-% LibriBrain100 and the PNPL 2026 competition \cite{libribrain100,pnpl2026};
-% functional alignment / hyperalignment: fMRI decoder reuse via ridge to a reference subject \cite{ferrante2024} [abstract read],
-% Haxby 2011, Chen 2015 (SRM), Thual 2023, Heo 2026 (ECoG) [to verify];
-% public LibriBrain null result of the same recipe (rohit-ravi2/libribrain-2026, P1b) — must be discussed.
+\paragraph{Word decoding from M/EEG.} D\'efossez et al.\ \cite{defossez2023} and d'Ascoli et al.\ \cite{dascoli2025} decode words by
+contrastive alignment of brain windows to pretrained language-model embeddings, pooling many participants. MEG-XL
+\cite{megxl} pre-trains on long MEG contexts and fine-tunes word decoding on LibriBrain; LibriBrain \cite{libribrain}
+and LibriBrain100 \cite{libribrain100} provide the data, and the 2026 PNPL competition \cite{pnpl2026} includes a
+track on new subjects with 10 to 40 minutes of data.
+\paragraph{Timing shortcuts.} Jayalath and Parker Jones \cite{jayalath2026shortcuts} showed that overlapping
+word-locked windows let a decoder read word timing, and that a synthetic signal with no brain data matches real
+MEG; they decode each window independently instead. Zhang et al.\ \cite{zhang2026temporal} showed the same for MEG-XL
+with Gaussian noise read at the true onsets. MEG2text \cite{meg2text} keeps overlapping windows and evaluates within
+subject only.
+\paragraph{Functional alignment.} Hyperalignment \cite{haxby2011} and the shared response model \cite{chen2015} map
+subjects onto a common space using responses to shared stimuli. For decoding, Ferrante et al.\ \cite{ferrante2024}
+trained an fMRI decoder on one subject and mapped other subjects onto it by ridge regression on shared images, with
+ridge the best of the methods compared; Thual et al.\ \cite{thual2023} aligned fMRI responses to boost decoding in
+novel subjects. In MEG, the same ridge recipe was applied to LibriBrain in a public competition log
+(\texttt{rohit-ravi2/libribrain-2026}, entry P1b), which reported no detectable gain. We are not aware of a published
+positive result for label-free alignment with a timing-free MEG word decoder.
 
-\section{Data and protocol}
-% sub-0 training text (Sherlock 2–7, 454k words) disjoint from the test book (Sherlock 1); validation subjects
-% 19–22; test subjects 1–18, 23–32; calibration on recording A, evaluation on recording B (5-gram overlap 0.6 %).
-% Metric: balanced top-10 over the 50/250 most frequent training words; 3 seeds; bootstrap CIs over subjects.
+\section{Data and protocol}\label{s:data}
+\paragraph{Training.} The decoder is trained on subject 0 of LibriBrain (Sherlock 2--7, 453\,958 words, 16\,169 word
+types). Subject 0's recordings of Sherlock 1 are never used for training.
+\paragraph{Test subjects.} LibriBrain100 subjects heard Sherlock 1. Subjects 19--22 are used for validation and model
+selection only. The main experiments use 8 test subjects (5--12); the replication uses 28 (1--18 and 23--32). Each
+subject has two recordings: calibration uses the first $K$ minutes of recording A, and evaluation uses recording B,
+whose text is disjoint from A (5-gram overlap 0.6\%).
+\paragraph{Metric.} Balanced top-10 accuracy over the 50 or 250 most frequent words of the training text (chance
+20\% and 4\%). Every result is the mean of 3 independently trained decoders (seeds); gains are paired per subject,
+and 95\% confidence intervals are bootstrapped over subjects. We also report how many subjects improve.
 
-\section{Method}
-% Decoder: 3.6 M-param CNN on one 3 s window, contrastive to frozen T5-large word embeddings.
-% Alignment: W = C_{yx} (C_{xx} + \lambda \bar\sigma^2 I)^{-1} on windows paired through the shared stimulus.
+\section{Method}\label{s:method}
+\paragraph{Timing-free decoder.} A 3.6\,M-parameter convolutional network reads one 3\,s MEG window (306 sensors)
+starting at a word onset and is trained contrastively against frozen T5-large embeddings of the word types. It has
+no access to neighbouring windows, sentence position or word duration. Shift, random-time and white-noise controls
+put it at chance (Section~\ref{s:shortcut}).
+\paragraph{Supervised calibration.} Fine-tuning all weights for 100 steps on the labelled windows of the first $K$
+minutes of the new subject (100 steps was preferred to 300 on the validation subjects).
+\paragraph{Label-free alignment.} All subjects heard the same audio, so each word-locked window of the new subject
+in recording A has a counterpart in subject 0's recording of the same passage (onset intervals match exactly).
+Let $X$ be the new subject's windows and $Y$ subject 0's paired windows, flattened over time. We fit
+\[ W = C_{yx}\,(C_{xx} + \lambda\,\bar\sigma^2 I)^{-1}, \]
+with $C$ the sensor covariances, $\bar\sigma^2$ the mean input variance and $\lambda=0.1$, and apply the unchanged
+subject-0 decoder to $W$ times the new subject's recording B. No word labels are used and the decoder is not
+trained; BatchNorm statistics are re-estimated on the mapped calibration data. The alignment needs the new person
+to listen to audio that the training subject also heard; it removes the need for labels, not the need for a known
+stimulus.
 
 \section{Results}
-\begin{table}[h]\centering
-\begin{tabular}{lcc}\toprule
-Gain vs zero-shot, 50 words & 5 min (28 subj.) & 10 min (18 subj.)\\\midrule
-Ridge alignment (no labels) & +4.41 [+2.74, +6.03] & +6.52 [+4.77, +8.30]\\
-Random pairing (control) & $-$2.88 [$-$4.10, $-$1.73] & $-$1.58 [$-$3.27, +0.03]\\
-Supervised fine-tune & +2.70 [+1.80, +3.58] & +6.30 [+4.90, +7.73]\\
-Alignment + fine-tune & +2.26 [+0.61, +3.85] & +7.48 [+5.51, +9.33]\\\bottomrule
-\end{tabular}
-\caption{28 never-seen subjects, mean of 3 seeds, 95\% bootstrap CI over subjects (results/phase3\_wide\_v1).}
+\subsection{The timing shortcut, replicated}\label{s:shortcut}
+Table~\ref{t:shortcut} reproduces the shortcut of \cite{jayalath2026shortcuts} with our decoders on 8 unseen
+subjects. A model that sees only the transcript's timing (gaps to neighbouring onsets, duration, position) beats
+every MEG model. Context models keep most of their score when the MEG is shifted by 7\,s, so they read the relative
+timing of their windows; decoding one window at a time removes this, and leaves a small but real brain signal.
+\begin{table}[h]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}\toprule
+Input (3 seeds, range) & 50 words & 250 words & MEG shifted 7\,s & random time per word\\\midrule
+Transcript timing only, no MEG & 75.8--76.0 & 42.4--43.7 & -- & --\\
+MEG, sentence context & 60.9--62.2 & 24.6--27.3 & 54.2--55.6 & 21.7\\
+MEG, 12-word chunks & 51.5--52.4 & 18.5--19.2 & 44.9--45.9 & 19.8\\
+\textbf{MEG, one word window at a time} & \textbf{26.5--27.0} & \textbf{6.0--6.6} & 20.2--20.4 & 20.0--20.5\\\bottomrule
+\end{tabular}}
+\caption{Zero-shot balanced top-10 accuracy (\%) on 8 never-seen subjects; chance 20 / 4. The last two columns are
+at 50 words; random-time controls use 1 seed for the context models.}\label{t:shortcut}
 \end{table}
-% TODO: covariance-only and Procrustes controls (phase3_alignment_v2, phase3_weak_v1); calibration curve to 20 min;
-% shortcut replication table (phase2); negative results; more-data / ensemble run (phase3_data_v1).
-% MEG-XL shortcut (phase3_megxl_shortcut_v1, 2 seeds): REPLICATION of zhang2026temporal, not a contribution.
-% Timing-free MEG-XL on 8 new subjects (phase3_megxl_xsub_v1, 2 seeds, @50): zero 24.6, align 10 min 28.5
-% (+3.95 [+2.09, +5.30] 7/8), random pairing 23.4 -> the alignment transfers to a pre-trained model. Needs seed 44.
+
+The same holds for MEG-XL's own code (sub-0, 15\% of the training segments, 2 epochs, seeds 42 and 43): a synthetic
+AR(1) signal with no brain data, read at the true word windows, reaches 55.7\% and 58.7\% at 50 words, against
+54.9\% and 55.3\% for real MEG. With the words shuffled so that no two windows overlap, the synthetic signal falls to
+chance (20.0\%) and real MEG to 30.4\%: about 24.5 of the 34.9 points above chance come from timing. This is an
+independent replication of \cite{zhang2026temporal}, with a different noise model and control. All results below
+use timing-free decoders.
+
+\subsection{Supervised calibration}\label{s:calib}
+On 8 subjects, the timing-free decoder scores 26.4\% zero-shot at 50 words. Fine-tuning on the new subject's first
+minutes helps, with diminishing returns: +2.04 [0.61, 3.56] with 5 minutes (677 labelled words), +4.45 [2.90, 6.00]
+with 10 and +5.41 [3.47, 7.26] with 20 (31.8\%). With labels shuffled the model falls to chance ($-5.87$), so the gain
+needs the true brain--word pairing. One minute hurts ($-1.9$). Re-estimating BatchNorm statistics alone gives
+nothing (+0.45 [$-0.06$, 0.99]).
+
+\subsection{Label-free alignment and its controls}\label{s:align}
+Table~\ref{t:align} shows the alignment on the same 8 subjects and decoders. It matches supervised fine-tuning at
+every duration and is better at 5 minutes (paired difference +1.58 [0.41, 2.87]); alignment followed by fine-tuning is
+the best with 20 minutes (33.3\%, +1.60 [0.72, 2.57] over fine-tuning alone).
+\begin{table}[h]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}\toprule
+Gain vs zero-shot (26.4\%), 50 words & 5 min & 10 min & 20 min\\\midrule
+Supervised fine-tune (labels) & +2.01 [0.57, 3.52] & +4.41 [2.86, 5.94] & +5.37 [3.48, 7.16]\\
+\textbf{Ridge alignment (no labels)} & \textbf{+3.59 [1.67, 5.60]} 7/8 & +4.32 [2.19, 6.76] 7/8 & +5.94 [3.83, 8.13] 8/8\\
+Alignment, then fine-tune & +1.69 [$-0.65$, 3.92] & +4.95 [2.26, 7.63] & \textbf{+6.96 [4.89, 8.82]}\\
+Same map, random pairing & $-4.15$ [$-5.59$, $-2.80$] 0/8 & $-3.73$ [$-5.61$, $-1.97$] 1/8 & $-2.07$ [$-3.40$, $-0.92$] 1/8\\
+Covariance matching only & $-0.47$ [$-1.54$, 0.70] 3/8 & $-0.13$ [$-1.11$, 0.79] 3/8 & +0.18 [$-0.78$, 1.17] 4/8\\\bottomrule
+\end{tabular}}
+\caption{8 never-seen subjects, 3 seeds, 95\% bootstrap CI over subjects, number of subjects that improve.}\label{t:align}
+\end{table}
+
+The controls isolate what the map uses. Fitting the same map on windows paired at random within the shared book makes
+it harmful, and matching second-order sensor statistics without pairing (CORAL) does nothing: alignment beats random
+pairing by +7.7 to +8.1 points and covariance matching by +4.1 to +5.8 points, for 8 of 8 subjects at every duration.
+The gain therefore comes from the stimulus-locked correspondence between the two brains, not from a generic change
+of the input distribution. At 250 words the effects are smaller but in the same direction (alignment minus random
+pairing +1.75 to +2.54, 8 of 8 subjects).
+
+\subsection{Replication on 28 subjects}\label{s:wide}
+We repeated the experiment on 28 never-seen subjects (Table~\ref{t:wide}). With 10 minutes, only the 18 subjects whose
+first recording is long enough are used. The result replicates: alignment without labels is significantly better
+than supervised fine-tuning with 5 minutes at 50 words (+1.71 [0.51, 2.86], 21 of 28 subjects), and equal with
+10 minutes. Supervised fine-tuning is better at 250 words with 10 minutes ($-0.82$ [$-1.39$, $-0.27$]).
+\begin{table}[h]\centering\small
+\begin{tabular}{lcc}\toprule
+Gain vs zero-shot (24.9\%), 50 words & 5 min (28 subjects) & 10 min (18 subjects)\\\midrule
+\textbf{Ridge alignment (no labels)} & \textbf{+4.41 [2.74, 6.03]} 24/28 & \textbf{+6.52 [4.77, 8.30]} 17/18\\
+Random pairing (control) & $-2.88$ [$-4.10$, $-1.73$] 5/28 & $-1.58$ [$-3.27$, 0.03] 6/18\\
+Supervised fine-tune & +2.70 [1.80, 3.58] 25/28 & +6.30 [4.90, 7.73] 18/18\\
+Alignment, then fine-tune & +2.26 [0.61, 3.85] & \textbf{+7.48 [5.51, 9.33]} $\to$ 32.0\% 17/18\\
+Alignment $-$ supervised (paired) & \textbf{+1.71 [0.51, 2.86]} 21/28 & +0.22 [$-0.94$, 1.30] 9/18\\\bottomrule
+\end{tabular}
+\caption{28 never-seen subjects, 3 seeds, 95\% bootstrap CI over subjects.}\label{t:wide}
+\end{table}
+
+\subsection{Transfer to MEG-XL}\label{s:megxl}
+We fine-tuned MEG-XL with its own code in the timing-free setting (shuffled, non-overlapping words) on subject 0
+(15\% of the segments, 2 epochs, seeds 42 and 43) and evaluated it on 8 new subjects. Zero-shot it scores 24.6\% at
+50 words; the same ridge map fitted on 10 minutes raises it to 28.5\% (+3.95 [2.09, 5.30], 7 of 8 subjects), while
+random pairing gives 23.4\% (alignment minus random pairing +5.10 [3.50, 6.65], 8 of 8). The alignment therefore
+transfers to a different, pre-trained architecture. In this reduced-data setting MEG-XL is below our small CNN
+(24.6 vs 26.4 zero-shot, 28.5 vs 30.7 aligned); this is not a fair head-to-head comparison.
+
+\subsection{Why was the same recipe a null?}\label{s:null}
+A public competition log reported no gain from the same idea on LibriBrain (0.265--0.274 vs a floor of 0.263). We
+tested two explanations. \emph{A weaker decoder} does not explain it: with a decoder trained 10 times shorter, ridge
+alignment still gives +4.46 [2.69, 6.41] at 10 minutes (8 of 8 subjects) and beats supervised fine-tuning at 50 words.
+\emph{The penalty} is a better candidate. That log shrinks the map towards the identity ($\lambda\|W-I\|^2$) rather
+than towards zero. With this penalty the gain is +3.59 at $\lambda=0.01$, +2.56 at 0.1 and vanishes at $\lambda\ge1$,
+where the map stays close to the identity. A strong effective penalty could explain the null, but we could not put
+their $\lambda$ on our scale, so the null remains unexplained. An orthogonal (Procrustes) map fitted on the same
+pairs gives nothing (+0.10 [$-1.64$, 1.94]): the useful map is not a rotation of sensor space but a regression that
+also re-weights and denoises.
+
+\subsection{Negative results}\label{s:neg}
+\begin{itemize}
+\item \emph{Repeated observations.} Averaging the embeddings of up to 10 occurrences of a word gives no reliable gain
+for unseen subjects (balanced top-1 over 250 words: 0.7--0.8\% with one occurrence, 0.0--1.5\% with ten; chance 0.4\%).
+\item \emph{More training subjects.} Adding the recordings A of 4, 10 or 20 other subjects to training gives 26.2,
+28.3 and 25.8\% on new text, against 26.4\% without them: no reliable effect. The apparent gain when evaluating on
+text the extra subjects heard is stimulus sharing, not transfer.
+\item \emph{More data for subject 0.} Training on about 78 h instead of 45 h raises zero-shot accuracy by about 2 points
+(28.5\%) and the aligned score by about 1 point (33.2\% with 20 minutes); the retrieval set changes with the training
+text, so the comparison is approximate.
+\item \emph{Refining the map.} Training the ridge-initialised map so that the new subject's embeddings match subject 0's
+does not help (best +0.45 [$-0.62$, 1.69]; larger steps $-1.3$ to $-1.7$).
+\item \emph{Output calibration.} Centring the output embeddings helps slightly without alignment (+0.73 [0.09, 1.39])
+and not after it; a hubness correction (CSLS) hurts ($-6.29$ after alignment).
+\item \emph{Seed ensembles} give no zero-shot gain (+0.27 [$-0.80$, 1.21]).
+\end{itemize}
 
 \section{Limitations and ethics}
-% Perceived speech only; same audio required for alignment; one training subject; one book; low absolute accuracy;
-% LibriBrain CC-BY-NC-4.0; consent; no mind-reading claims.
+The task is \emph{perceived} speech, not imagined speech. Alignment requires the new person to listen to audio that
+the training subject heard. There is one training subject and one test book, which all test subjects heard, so the
+confidence intervals over subjects understate the uncertainty about other material. Absolute accuracy is low: the
+best result, 32--33\% balanced top-10 among 50 words, is far from usable communication and from within-subject
+accuracy (38--48\% on held-out recordings of subject 0). LibriBrain is licensed CC-BY-NC-4.0 and was collected with
+consent; we make no re-identification attempt. Decoding perceived words requires the person's cooperation in the
+scanner and a calibration session; we see no realistic path from this work to covert ``mind reading'', but
+calibration-light decoders lower the cost of building decoders for new people, which should be discussed openly.
 
-\section*{Acknowledgments and AI usage}
-% Honest statement: experiments, code and drafting were carried out with an AI coding assistant under the author's
-% direction; all numbers are reproducible from the public repository. Adapt to the venue's policy.
+\section*{Code and data availability}
+All code, configurations and result files are at \url{https://github.com/joaquimmj/innervoice}. Each number in this
+paper is listed in \texttt{reports/results.md} with the command and commit that reproduce it. GPU runs used free
+Kaggle T4 GPUs.
 
-\begin{thebibliography}{9}
-\bibitem{jayalath2026shortcuts} D.~Jayalath, O.~Parker Jones. Removing Timing Shortcuts Improves Non-Invasive Brain-to-Text. arXiv:2609.40359, 2026.
-\bibitem{megxl} D.~Jayalath, O.~Parker Jones. MEG-XL: Data-Efficient Brain-to-Text via Long-Context Pre-Training. ICML 2026, arXiv:2602.02494.
+\section*{Use of AI tools}
+The experiments, code and drafting were carried out with an AI coding assistant under the author's direction. The
+author chose the questions, checked the results and is responsible for the content; all numbers are reproducible
+from the public repository.
+
+\begin{thebibliography}{99}
+\bibitem{jayalath2026shortcuts} D.~Jayalath and O.~Parker Jones. Removing timing shortcuts improves non-invasive
+brain-to-text. arXiv:2609.40359, 2026.
+\bibitem{zhang2026temporal} C.~Zhang, B.~Li, W.~Wu and C.~Zhang. Temporal shortcuts confound non-invasive auditory
+language decoding and motivate shortcut-free evaluation. arXiv:2611.37568, 2026.
+\bibitem{libribrain} M.~\"Ozdogan, G.~Landau, G.~Elvers, D.~Jayalath, P.~Somaiya, F.~Mantegna, M.~Woolrich and
+O.~Parker Jones. LibriBrain: over 50 hours of within-subject MEG to improve speech decoding methods at scale.
+NeurIPS Datasets and Benchmarks, 2025. arXiv:2506.02098.
 \bibitem{libribrain100} F.~Mantegna et al. LibriBrain100. arXiv:2608.25204, 2026.
 \bibitem{pnpl2026} The 2026 PNPL competition. arXiv:2609.03231, 2026.
-\bibitem{ferrante2024} M.~Ferrante et al. Through their eyes: multi-subject brain decoding with simple alignment techniques. arXiv:2309.00627 [to verify].
-\bibitem{dascoli2025} S.~d'Ascoli et al. Decoding individual words from non-invasive brain recordings. Nat.\ Commun.\ 2025 [to verify].
-\bibitem{zhang2026temporal} C.~Zhang, B.~Li, W.~Wu, C.~Zhang. Temporal shortcuts confound non-invasive auditory language decoding and motivate shortcut-free evaluation. arXiv:2611.37568, 2026.
-\bibitem{meg2text} Y.~Yang, Y.~Duan. MEG2text: Beyond Alignment in Non-Invasive Brain-to-Text. arXiv:2611.34686, 2026.
+\bibitem{megxl} D.~Jayalath and O.~Parker Jones. MEG-XL: data-efficient brain-to-text via long-context
+pre-training. ICML 2026. arXiv:2602.02494.
+\bibitem{meg2text} Y.~Yang and Y.~Duan. MEG2text: beyond alignment in non-invasive brain-to-text.
+arXiv:2611.34686, 2026.
+\bibitem{defossez2023} A.~D\'efossez, C.~Caucheteux, J.~Rapin, O.~Kabeli and J.-R.~King. Decoding speech perception
+from non-invasive brain recordings. \emph{Nature Machine Intelligence} 5 (2023), 1097--1107.
+\bibitem{dascoli2025} S.~d'Ascoli, C.~Bel, J.~Rapin, H.~Banville, Y.~Benchetrit, C.~Pallier and J.-R.~King. Towards
+decoding individual words from non-invasive brain recordings. \emph{Nature Communications} 16 (2025), 10521.
+arXiv:2412.17829.
+\bibitem{ferrante2024} M.~Ferrante, T.~Boccato, F.~Ozcelik, R.~VanRullen and N.~Toschi. Through their eyes:
+multi-subject brain decoding with simple alignment techniques. \emph{Imaging Neuroscience} 2 (2024), 1--21.
+arXiv:2309.00627.
+\bibitem{thual2023} A.~Thual, Y.~Benchetrit, F.~Geilert, J.~Rapin, I.~Makarov, H.~Banville and J.-R.~King. Aligning
+brain functions boosts the decoding of visual semantics in novel subjects. arXiv:2312.06467, 2023.
+\bibitem{haxby2011} J.~V.~Haxby et al. A common, high-dimensional model of the representational space in human
+ventral temporal cortex. \emph{Neuron} 72 (2011), 404--416.
+\bibitem{chen2015} P.-H.~Chen et al. A reduced-dimension fMRI shared response model. NeurIPS 2015.
 \end{thebibliography}
 \end{document}
