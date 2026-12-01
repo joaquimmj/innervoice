@@ -253,3 +253,37 @@ passed through R, then apply W. Controls: "plainft" (same fine-tune without R), 
 - Diagnostic: sub-0 held-out 44.3 % raw → 38.8 % through R (mean of 3 seeds × 8 subjects; 250 words 13.9 → 10.4).
   The linear map loses ~13 % of the decodable signal even for the training subject: the map, not the decoder's
   robustness to map noise, limits transfer. Next lever is a richer map (time-lagged / reduced-rank / group space).
+
+## 8. Richer label-free maps (`results/phase3_maps_v1`, script commit 6270bd2, CPU) — time lags help
+Same 10-min paired windows as §1c; the 306×306 ridge map is replaced by variants: ridge strength λ, time-lagged ridge
+(±L samples at 50 Hz, a 306×306×(2L+1) convolution, λ relative to the mean input variance), reduced-rank ridge.
+Decoders of phase3_emb_v1 (3 seeds), means over seeds per subject, paired bootstrap 95 % CI vs the §1c map (ridge λ 0.1).
+**Variant chosen on the 4 validation subjects only** (best at both 50 and 250 words): lag5 λ 1 (±100 ms).
+
+| | val @50 (4) | test @50 (8) | test @250 (8) |
+|---|---|---|---|
+| zero-shot | 29.1 | 26.4 | 6.5 |
+| ridge λ 0.1 (§1c) | 31.8 | 30.7 | 7.4 |
+| lag2 λ 1 (±40 ms) | 33.1 | 31.0 (+0.31 [−0.29, +1.02] 5/8) | 7.8 (+0.31) |
+| **lag5 λ 1 (±100 ms)** | **35.9** | **32.3 (+1.56 [+0.37, +2.65] 6/8)** | **8.6 (+1.12 [+0.47, +1.69] 7/8)** |
+| rank 64 | 31.9 | 30.6 (−0.10) | 7.4 |
+
+- Other λ for the spatial map (0.01, 1) are worse (−0.65 at 50 words); rank 128 is identical to full rank.
+- Gain of alignment over zero-shot: +4.3 → +5.9 points at 50 words. Control and wider lags: §8b.
+
+### 8b. Control and wider lags (`results/phase3_maps_v2`, script commit 434ea51, CPU, 3 seeds)
+"shuf" = the same lagged map fitted on the same windows with random pairing (as alignshuf in §1c).
+
+| | val @50 (4) | test @50 (8) vs zero-shot | test @50 vs ridge | test @250 vs ridge |
+|---|---|---|---|---|
+| ridge λ 0.1 (§1c) | 31.8 | 30.7 (+4.32 [+2.13, +6.65]) | — | — |
+| **lag5 λ 1 (selected)** | **35.9** | **32.3 (+5.88 [+4.21, +7.47])** | +1.56 [+0.37, +2.65] 6/8 | +1.12 [+0.47, +1.69] 7/8 |
+| lag5 λ 1, random pairing | 23.8 | 23.0 (−3.44 [−5.17, −1.76]) | −7.76 | −2.59 |
+| lag5 λ 10 | 35.0 | 31.3 | +0.59 [−0.51, +1.68] | +0.75 |
+| lag10 λ 1 (±200 ms) | 35.6 | 33.6 (+7.20 [+5.16, +9.23]) | +2.88 [+1.79, +4.04] 8/8 | +1.12 [+0.30, +1.82] |
+| lag10 λ 10 | 35.0 | 31.8 | +1.07 [−0.06, +2.20] | +0.97 |
+
+- The control fails as it should: with random pairing the lagged map destroys decoding (below zero-shot), so the gain
+  comes from stimulus-locked pairing, not from extra parameters or smoothing.
+- lag5 λ 1 reproduces v1 exactly (deterministic). Validation still selects it (35.9 vs 35.6 for lag10); lag10 is better
+  on test (33.6) but is not selected — reported for transparency only, no test-set selection.

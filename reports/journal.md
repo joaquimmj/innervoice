@@ -160,3 +160,9 @@ sub-13…32 are prepared).
 ## 2026-11-30 23:10 UTC — round-trip study (CPU, 3 seeds): negative
 - Training through round-trip map noise does not help (−0.57 vs plain fine-tune). Diagnostic: round trip costs sub-0
   5.5 of 44.3 points, so the linear ridge map is the bottleneck. Next: time-lagged / group-space maps (CPU).
+
+## 2026-12-01 — richer maps (CPU, 3 seeds): time-lagged ridge helps
+- Chosen on validation: ±100 ms lagged ridge. Test: 32.3 vs 30.7 at 50 words (+1.56 [+0.37, +2.65] 6/8), +1.12 at 250.
+- Pending control (random pairing with the same lagged map) and wider lags: v2 on CPU.
+- 3-seed control: lagged map with random pairing 23.0 (< zero-shot 26.4) → gain is stimulus-locked. Selected lag5 λ 1
+  stays (validation); ±200 ms better on test (33.6) but not selected.
