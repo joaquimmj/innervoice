@@ -735,6 +735,12 @@ MAP_VARIANTS_V2 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf",
                    ("lag10", 1.0, 10, None), ("lag10", 10.0, 10, None)]
 # v3 confirmatory set (preregistered in reports/phase3.md §8c): selected map, its control, the best unselected variant.
 MAP_VARIANTS_V3 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf", 1.0, 5, None), ("lag10", 1.0, 10, None)]
+# v4 group target (after the 5-min confirmation): the sub-0 target windows are averaged with the windows of reference
+# subjects at the same moment of the audio, each mapped into sub-0 space by its own lag5 map fitted on its whole
+# recording A (no labels). References = validation subjects (never test), minus the evaluated subject itself, so the
+# choice among variants is leave-one-out on validation. "grp": sub-0 and references weighted equally; "ref": references
+# only (sub-0 used where no reference matches). Averaging targets = stacking the extra (x, y) pairs in least squares.
+MAP_VARIANTS_V4 = [("lag5", 1.0, 5, None), ("lag5grp", 1.0, 5, None), ("lag5ref", 1.0, 5, None)]
 MAP_SET = 1
 MAP_K = None  # calibration minutes for the map study (None = AUG_K)
 
@@ -754,6 +760,43 @@ def map_stats(src, dst, L):
     for b in range(0, len(src), 64):
         xs, xd = lagged(batch(src[b:b + 64])[0].double(), L), batch(dst[b:b + 64])[0].double()
         cxx += torch.einsum("bit,bjt->ij", xs, xs); cyx += torch.einsum("bit,bjt->ij", xd, xs)
+    return cxx, cyx
+
+
+_ref_maps = {}
+
+
+def reference_map(k, L=5, lam=1.0):
+    """lag map of reference subject k into sub-0 space from its whole recording A, plus its n-gram -> word index."""
+    if k not in _ref_maps:
+        ra = subject_recs[k][0]
+        new, ref = paired_windows([(ra, [i]) for i in range(len(ra["words"]))])
+        w = [w for w, *_ in ra["words"]]
+        idx = {}
+        for j in range(len(w) - NGRAM + 1):
+            g = tuple(w[j:j + NGRAM]); idx[g] = None if g in idx else j
+        _ref_maps[k] = (rich_map(new, ref, lam, L) if len(new) >= 50 else None, ra, idx)
+    return _ref_maps[k]
+
+
+def group_stats(src, dst, refs, L, w0):
+    """map_stats with target = (w0 * sub-0 window + sum of reference windows mapped to sub-0) / (w0 + n available)."""
+    d = 306 * (2 * L + 1)
+    cxx = torch.zeros(d, d, device=dev, dtype=torch.float64); cyx = torch.zeros(306, d, device=dev, dtype=torch.float64)
+    for b in range(0, len(src), 64):
+        xs, x0 = batch(src[b:b + 64])[0].double(), batch(dst[b:b + 64])[0].double()
+        y, n = w0 * x0, torch.full((len(xs), 1, 1), float(w0), device=dev, dtype=torch.float64)
+        for W, ra, idx in refs:
+            hits = [(q, idx.get(tuple(w for w, *_ in r["words"][i:i + NGRAM]))) for q, (r, (i,)) in enumerate(src[b:b + 64])]
+            hits = [(q, j) for q, j in hits if j is not None]
+            if hits:
+                q = torch.tensor([h[0] for h in hits], device=dev)
+                xr = batch([(ra, [j]) for _, j in hits])[0].double()
+                y[q] += F.conv1d(xr, W.double(), padding=W.shape[-1] // 2) if W.dim() == 3 else torch.einsum("ij,bjt->bit", W.double(), xr)
+                n[q] += 1
+        y = torch.where(n > 0, y / n.clamp_min(1e-9), x0)
+        xs = lagged(xs, L)
+        cxx += torch.einsum("bit,bjt->ij", xs, xs); cyx += torch.einsum("bit,bjt->ij", y, xs)
     return cxx, cyx
 
 
@@ -781,10 +824,15 @@ def maps_study(seed, mode):
         row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
         shuf = [ref[i] for i in np.random.default_rng(7).permutation(len(ref))]  # as fit_alignment's "alignshuf"
         cache = {}
-        for name, lam, L, rank in {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3}[MAP_SET]:
-            key = (L, name.endswith("shuf"))
+        variants = {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3, 4: MAP_VARIANTS_V4}[MAP_SET]
+        refs = [m for m in (reference_map(v) for v in val_keys if v != k and v in subject_recs) if m[0] is not None]
+        if any(n.endswith(("grp", "ref")) for n, *_ in variants):
+            row["n_refs"] = len(refs)
+        for name, lam, L, rank in variants:
+            key = (L, next((s for s in ("shuf", "grp", "ref") if name.endswith(s)), ""))
             if key not in cache:
-                cache[key] = map_stats(new, shuf if key[1] else ref, L)
+                cache[key] = (group_stats(new, ref, refs, L, 1.0 if key[1] == "grp" else 0.0) if key[1] in ("grp", "ref")
+                              else map_stats(new, shuf if key[1] == "shuf" else ref, L))
             model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
             model.A = nn.Parameter(rich_map(None, None, lam, L, rank, cache[key]), requires_grad=False); recalibrate_bn(model, cal)
             sc = score(*embed(model, None, None, segs=ev), tau, torch.Generator(device=dev).manual_seed(seed))

@@ -138,3 +138,10 @@ reference data projected through subject mapping / round trip / hyperalignment.
   per subject); arXiv:2611.34686 MEG2text; arXiv:2609.31997 (LM + MEG decoding). arXiv:2605.08075 uses lagged ridge
   as a baseline for imagined→listened mapping (to verify whether it is label-free / new-subject).
 - Still no match for label-free, stimulus-locked alignment of a new MEG subject from 5–10 min for word decoding.
+
+## 2026-12-01 20:10 UTC — pre-check: group target (reference subjects denoise the alignment target)
+- Query: MEG functional alignment new subject denoise target multiple reference subjects averaged shared response ridge
+  map decoder trained one subject. Results fMRI only: template-subject ridge/hyperalignment (arXiv:2309.00627,
+  "Through their eyes"), functional-alignment benchmark (bioRxiv 2020.12.07.415000), arXiv:2312.06467, arXiv:2502.05034; snippets only, to verify.
+- Multi-subject shared responses (SRM, MCCA) are standard; using them to denoise a single-subject target of a lagged
+  MEG map is an engineering variant here, no novelty claim on its own.

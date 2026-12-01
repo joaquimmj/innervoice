@@ -333,3 +333,13 @@ supported if the lower bound > 0. Secondary: 250 words; lag5 − random pairing;
 - Caveat: sub-5…12 were the §8 test set at 10 min. The map was chosen on validation, so they were not used for selection,
   but they are not fresh for the map choice.
 - Files: `results/phase3_maps_v4/` (launched from commit 70a9002).
+
+### 8e. Group target: denoising the sub-0 target with reference subjects — rule written before the run
+Motivation: the map target is one noisy single-trial sub-0 window. Each target window is averaged with the windows of
+the validation subjects (19–22) at the same moment of the audio, each mapped into sub-0 space by its own lag5 map fitted
+on its whole recording A (no labels). Variants: `lag5grp` (sub-0 and references weighted equally), `lag5ref`
+(references only); baseline `lag5` (§8c). Selection: mean top-10 @50 over the 4 validation subjects, references
+leave-one-out (3 per validation subject, 4 for test subjects). Test: 10 min, the 18 subjects with ≥ 10 min (1–18),
+3 seeds. Primary: selected variant − lag5 @50, paired bootstrap 95 % CI; supported if lower bound > 0. If neither
+variant beats lag5 on validation, the result is reported as negative and test numbers as descriptive only.
+Caveat: all 18 test subjects appeared in §8 or §8c–d; the variant is chosen on validation only.
