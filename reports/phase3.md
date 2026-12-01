@@ -287,3 +287,11 @@ Decoders of phase3_emb_v1 (3 seeds), means over seeds per subject, paired bootst
   comes from stimulus-locked pairing, not from extra parameters or smoothing.
 - lag5 λ 1 reproduces v1 exactly (deterministic). Validation still selects it (35.9 vs 35.6 for lag10); lag10 is better
   on test (33.6) but is not selected — reported for transparency only, no test-set selection.
+
+### 8c. Confirmatory test on 20 further never-seen subjects — preregistered (written before the run)
+Subjects sub-1…4, 13…18, 23…32 (never used for any lagged-map result; only §1f's spatial ridge was scored on them);
+decoders phase3_emb_v1, 3 seeds; 10-min calibration, so only subjects whose first recording lasts ≥ 10 min.
+- Primary: lag5 λ 1 − ridge λ 0.1, balanced top-10 over 50 words, per-subject mean over seeds, paired bootstrap 95 % CI.
+  Confirmed if the CI lower bound > 0.
+- Secondary: same at 250 words; lag5 − lag5 with random pairing; lag10 λ 1 − ridge (exploratory, not selected).
+- Results will be reported whatever their sign.
