@@ -287,3 +287,28 @@ Decoders of phase3_emb_v1 (3 seeds), means over seeds per subject, paired bootst
   comes from stimulus-locked pairing, not from extra parameters or smoothing.
 - lag5 λ 1 reproduces v1 exactly (deterministic). Validation still selects it (35.9 vs 35.6 for lag10); lag10 is better
   on test (33.6) but is not selected — reported for transparency only, no test-set selection.
+
+### 8c. Confirmatory test on 20 further never-seen subjects — preregistered (written before the run)
+Subjects sub-1…4, 13…18, 23…32 (never used for any lagged-map result; only §1f's spatial ridge was scored on them);
+decoders phase3_emb_v1, 3 seeds; 10-min calibration, so only subjects whose first recording lasts ≥ 10 min.
+- Primary: lag5 λ 1 − ridge λ 0.1, balanced top-10 over 50 words, per-subject mean over seeds, paired bootstrap 95 % CI.
+  Confirmed if the CI lower bound > 0.
+- Secondary: same at 250 words; lag5 − lag5 with random pairing; lag10 λ 1 − ridge (exploratory, not selected).
+- Results will be reported whatever their sign.
+
+**Result (`results/phase3_maps_v3`, script commit 07cdc6e, CPU, 3 seeds) — confirmed.** 10 of the 20 subjects have a
+first recording ≥ 10 min (sub-1…4, 13…18); none of sub-23…32 does.
+
+| 10 new subjects | 50 words | 250 words |
+|---|---|---|
+| zero-shot | 23.1 | 5.5 |
+| ridge λ 0.1 (§1c) | 31.3 (+8.27 [+6.23, +10.22] 10/10 vs zero) | 7.1 |
+| **lag5 λ 1** | **33.0 (+9.90 [+7.88, +11.94] 10/10 vs zero)** | **8.1** |
+| **primary: lag5 − ridge** | **+1.63 [+0.76, +2.47] 8/10** | +0.99 [+0.70, +1.24] 10/10 |
+| lag5 − lag5 random pairing (23.3) | +9.63 [+6.97, +12.15] 10/10 | +2.74 [+1.97, +3.55] 10/10 |
+| lag10 − ridge (exploratory) | +1.56 [+0.47, +2.59] 9/10 | +1.16 [+0.55, +1.70] |
+
+- The preregistered criterion is met: the ±100 ms lagged map improves over the spatial ridge map on subjects never used
+  to design or select it, by a similar margin as on the original 8 test subjects (+1.56).
+- Over all 18 never-seen subjects with 10-min calibration, the label-free lagged alignment lifts 50-word accuracy
+  from ≈ 24.6 % zero-shot to ≈ 32.7 %, with no word label from the new subject.

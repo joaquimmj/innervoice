@@ -733,6 +733,8 @@ MAP_VARIANTS = [("ridge", 0.1, 0, None), ("lag2", 1.0, 2, None), ("lag5", 1.0, 5
 # v2 (after v1: lag5_l1 best on validation): controls and wider lags. "shuf" = same windows, random pairing.
 MAP_VARIANTS_V2 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf", 1.0, 5, None), ("lag5", 10.0, 5, None),
                    ("lag10", 1.0, 10, None), ("lag10", 10.0, 10, None)]
+# v3 confirmatory set (preregistered in reports/phase3.md §8c): selected map, its control, the best unselected variant.
+MAP_VARIANTS_V3 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf", 1.0, 5, None), ("lag10", 1.0, 10, None)]
 MAP_SET = 1
 
 
@@ -778,7 +780,7 @@ def maps_study(seed, mode):
         row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
         shuf = [ref[i] for i in np.random.default_rng(7).permutation(len(ref))]  # as fit_alignment's "alignshuf"
         cache = {}
-        for name, lam, L, rank in (MAP_VARIANTS if MAP_SET == 1 else MAP_VARIANTS_V2):
+        for name, lam, L, rank in {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3}[MAP_SET]:
             key = (L, name.endswith("shuf"))
             if key not in cache:
                 cache[key] = map_stats(new, shuf if key[1] else ref, L)
