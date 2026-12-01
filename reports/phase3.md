@@ -269,5 +269,21 @@ Decoders of phase3_emb_v1 (3 seeds), means over seeds per subject, paired bootst
 | rank 64 | 31.9 | 30.6 (−0.10) | 7.4 |
 
 - Other λ for the spatial map (0.01, 1) are worse (−0.65 at 50 words); rank 128 is identical to full rank.
-- Gain of alignment over zero-shot: +4.3 → +5.9 points at 50 words. Not yet controlled: random pairing with the same
-  lagged map (more parameters could help through smoothing alone) — run v2 (§8b).
+- Gain of alignment over zero-shot: +4.3 → +5.9 points at 50 words. Control and wider lags: §8b.
+
+### 8b. Control and wider lags (`results/phase3_maps_v2`, script commit 434ea51, CPU, 3 seeds)
+"shuf" = the same lagged map fitted on the same windows with random pairing (as alignshuf in §1c).
+
+| | val @50 (4) | test @50 (8) vs zero-shot | test @50 vs ridge | test @250 vs ridge |
+|---|---|---|---|---|
+| ridge λ 0.1 (§1c) | 31.8 | 30.7 (+4.32 [+2.13, +6.65]) | — | — |
+| **lag5 λ 1 (selected)** | **35.9** | **32.3 (+5.88 [+4.21, +7.47])** | +1.56 [+0.37, +2.65] 6/8 | +1.12 [+0.47, +1.69] 7/8 |
+| lag5 λ 1, random pairing | 23.8 | 23.0 (−3.44 [−5.17, −1.76]) | −7.76 | −2.59 |
+| lag5 λ 10 | 35.0 | 31.3 | +0.59 [−0.51, +1.68] | +0.75 |
+| lag10 λ 1 (±200 ms) | 35.6 | 33.6 (+7.20 [+5.16, +9.23]) | +2.88 [+1.79, +4.04] 8/8 | +1.12 [+0.30, +1.82] |
+| lag10 λ 10 | 35.0 | 31.8 | +1.07 [−0.06, +2.20] | +0.97 |
+
+- The control fails as it should: with random pairing the lagged map destroys decoding (below zero-shot), so the gain
+  comes from stimulus-locked pairing, not from extra parameters or smoothing.
+- lag5 λ 1 reproduces v1 exactly (deterministic). Validation still selects it (35.9 vs 35.6 for lag10); lag10 is better
+  on test (33.6) but is not selected — reported for transparency only, no test-set selection.

@@ -123,3 +123,10 @@ reference data projected through subject mapping / round trip / hyperalignment.
   trained with labels); Zhang et al. HBM 2017 (MCCA for MEG); Ravishankar et al. 2021 (cross-subject MEG denoising).
 - Lagged / reduced-rank ridge are standard tools: used here as engineering variants, no novelty claim. Label-free
   10-min stimulus-locked MEG alignment of a new subject for word decoding: still not found.
+
+## 2026-12-01 — before reporting the lagged-map result
+- Query: time-lagged hyperalignment MEG new subject shared story calibration word decoding 2026. No match for
+  label-free, stimulus-locked, time-lagged MEG alignment of a new subject for word decoding.
+- To verify (arXiv unreachable from this container): arXiv:2605.08075 (imagined-speech MEG, unseen subjects via a mapping
+  model + listened-MEG decoder); hassonlab word-level shared space with lags (intracranial). Lagged ridge itself is a
+  standard tool; our claim would be the controlled, label-free 10-min new-subject setting only.
