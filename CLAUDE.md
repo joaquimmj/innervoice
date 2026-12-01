@@ -2,7 +2,7 @@
 1. Live novelty check (arXiv, bioRxiv, Scholar, OpenReview, GitHub, HF, PNPL page) at Phase 0, before each new method, before any result is announced. Log in `reports/novelty_log.md`. Already done → STOP + sources.
 2. Never send anything external (email, post, issue/PR on third-party repos, arXiv/OpenReview/competition submission). Drafts go in `drafts/`.
 3. Git: author "Joaquim Manji-Jung" <228074480+joaquimmj@users.noreply.github.com>; no Co-Authored-By, no mention of Claude/AI in commits; work on `dev`, merge to `main` per validated step; short imperative English messages.
-4. Public material: affiliation "Paris" only, no university name, no personal email; honest AI-usage section in the paper.
+4. Public material: affiliation "Paris" only, no university name, no personal email; no mention of AI use anywhere (paper, README, reports).
 5. Nothing paid without Joaquim's explicit OK (provider, verified hourly price, hours, total, cap).
 6. Rigor: test subjects never seen; no leakage; ≥3 seeds + 95% CIs; every number reproducible from committed script+config; negative results reported as negative.
 7. Secrets only in env vars / Kaggle Secrets; never printed, logged or committed; `scripts/check_secrets.sh` runs as pre-commit hook.
