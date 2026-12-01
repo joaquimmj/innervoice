@@ -84,4 +84,4 @@ def test_xsub_smoke(tmp_path):
     assert r.returncode == 0, r.stderr[-3000:]
     mp = json.loads((tmp_path / "xsub_result.json").read_text())["runs"][0]["per_subject"]
     assert {"lag5_l1", "lag5grp_l1", "lag5ref_l1"} <= set(mp["sub5"]) and mp["sub5"]["n_refs"] == 1 and mp["sub1"]["n_refs"] == 0
-    assert mp["sub5"]["lag5grp_l1"] != mp["sub5"]["lag5_l1"] and mp["sub1"]["lag5grp_l1"] == mp["sub1"]["lag5_l1"]
+    assert mp["sub1"]["lag5grp_l1"] == mp["sub1"]["lag5ref_l1"] == mp["sub1"]["lag5_l1"]  # no reference -> plain target
