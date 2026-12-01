@@ -317,3 +317,19 @@ first recording ≥ 10 min (sub-1…4, 13…18); none of sub-23…32 does.
 Same fixed map (lag5 λ 1, chosen at 10 min, not re-tuned), first 5 min of recording A, sub-1…18 and 23…32 (as §1f),
 decoders phase3_emb_v1, 3 seeds. Primary: lag5 − ridge λ 0.1 at 50 words, paired bootstrap 95 % CI over subjects;
 supported if the lower bound > 0. Secondary: 250 words; lag5 − random pairing; lag10 (exploratory). Reported whatever the sign.
+
+**Results (3 seeds, 28 subjects, seed-averaged, paired bootstrap 95 % CI over subjects): primary confirmed.**
+
+| @50 words | zero | ridge | lag5 | lag5 random pairing | lag10 |
+|---|---|---|---|---|---|
+| top-10 % | 24.9 | 29.4 | 30.7 | 22.2 | 31.0 |
+
+- Primary, lag5 − ridge @50: **+1.34 [+0.63, +2.08], 23/28** → supported (lower bound > 0).
+- 250 words: +0.61 [+0.31, +0.90] 21/28 (abs 6.7 → 7.3; zero 5.7).
+- lag5 − random pairing: +8.55 [+6.77, +10.30] 26/28 (random pairing is below zero-shot again, so the gain is stimulus-locked).
+- lag10 − ridge (exploratory): +1.62 [+0.76, +2.46] 23/28.
+- vs zero-shot: lag5 +5.77 [+4.07, +7.41] 26/28 with 5 min of unlabeled audio-locked data.
+- Halving the calibration from 10 to 5 min, same 10 fresh subjects as §8c: lag5 33.0 → 30.3 (descriptive, −2.7 points).
+- Caveat: sub-5…12 were the §8 test set at 10 min. The map was chosen on validation, so they were not used for selection,
+  but they are not fresh for the map choice.
+- Files: `results/phase3_maps_v4/` (launched from commit 70a9002).

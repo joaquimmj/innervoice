@@ -169,3 +169,6 @@ sub-13…32 are prepared).
 
 ## 2026-12-01 13:20 UTC — preregistered confirmation on 10 fresh subjects: confirmed
 - lag5 − ridge +1.63 [+0.76, +2.47] 8/10 at 50 words, +0.99 [+0.70, +1.24] 10/10 at 250; random pairing 23.3 (zero 23.1).
+
+## 2026-12-01 19:30 UTC — preregistered 5-min test on 28 subjects: confirmed
+- lag5 − ridge +1.34 [+0.63, +2.08] 23/28 at 50 words, +0.61 [+0.31, +0.90] 21/28 at 250; zero 24.9 → lag5 30.7; random pairing 22.2.

@@ -130,3 +130,11 @@ reference data projected through subject mapping / round trip / hyperalignment.
 - To verify (arXiv unreachable from this container): arXiv:2605.08075 (imagined-speech MEG, unseen subjects via a mapping
   model + listened-MEG decoder); hassonlab word-level shared space with lags (intracranial). Lagged ridge itself is a
   standard tool; our claim would be the controlled, label-free 10-min new-subject setting only.
+
+## 2026-12-01 19:30 UTC — before reporting the 5-min result
+- Queries: MEG cross-subject alignment shared stimulus time-lagged ridge new subject few minutes calibration word
+  decoding 2026; label-free subject alignment MEG speech decoding shared audio hyperalignment LibriBrain Sherlock.
+- New to verify (titles/snippets only): arXiv:2608.25204 LibriBrain100 (cross-subject = supervised fine-tuning, ~40 min
+  per subject); arXiv:2611.34686 MEG2text; arXiv:2609.31997 (LM + MEG decoding). arXiv:2605.08075 uses lagged ridge
+  as a baseline for imagined→listened mapping (to verify whether it is label-free / new-subject).
+- Still no match for label-free, stimulus-locked alignment of a new MEG subject from 5–10 min for word decoding.
