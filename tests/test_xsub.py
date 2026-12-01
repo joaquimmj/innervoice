@@ -74,3 +74,8 @@ def test_xsub_smoke(tmp_path):
     assert r.returncode == 0, r.stderr[-3000:]
     mp = json.loads((tmp_path / "xsub_result.json").read_text())["runs"][0]["per_subject"]["sub5"]
     assert {"zero", "ridge_l0.1", "lag2_l1", "lag5_l1", "rank64_l0.1"} <= set(mp) and 0 <= mp["lag2_l1"]["top5"] <= 1
+    (tmp_path / "xsub_maps2.py").write_text(code.replace('STUDY = "outcal"', 'STUDY = "maps"').replace("MAP_SET = 1", "MAP_SET = 2"))
+    r = subprocess.run([sys.executable, str(tmp_path / "xsub_maps2.py")], env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-3000:]
+    mp = json.loads((tmp_path / "xsub_result.json").read_text())["runs"][0]["per_subject"]["sub5"]
+    assert {"lag5shuf_l1", "lag5_l10", "lag10_l1", "lag10_l10"} <= set(mp)

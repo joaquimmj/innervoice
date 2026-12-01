@@ -20,3 +20,4 @@
 | phase3_megxl_xsub_v1 | 2 | timing-free MEG-XL, sub-0 → 8 new subjects, @50 | zero 24.6, align 10 min 28.5 (+3.95 [+2.09, +5.30] 7/8), random pairing 23.4 | script 839704d, results 26f5f18 + this commit |
 | phase3_outcal_v1 | 3 | label-free output centring / CSLS, 8 new subjects, @50 | align 30.7, + center 30.9 (+0.14 [−0.79, +1.14]), + csls 24.4 (−6.29) — negative | script 4b70693 |
 | phase3_roundtrip_v1 | 3 | round-trip map noise (sub-0 → k → sub-0), 8 new subjects, @50 | sub-0 44.3 → 38.8 through round trip; augft 30.5 vs plain fine-tune 31.1 (−0.57 [−1.14, +0.05]) — negative | script 4b70693 |
+| phase3_maps_v1 | 3 | lagged / reduced-rank label-free maps, 8 new subjects, @50 | ridge 30.7 → ±100 ms lagged 32.3 (+1.56 [+0.37, +2.65] 6/8; chosen on validation) | script 6270bd2 |

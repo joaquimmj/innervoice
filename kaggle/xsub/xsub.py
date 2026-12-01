@@ -729,8 +729,11 @@ def outcal_study(seed, mode):
 # Same paired windows as fit_alignment; variants: ridge strength, time lags (+-L samples, a 306x306x(2L+1) conv map)
 # and reduced rank (project the ridge prediction on its top-r principal directions). Variant chosen on the validation
 # subjects only; all variants also reported on the test subjects.
-MAP_VARIANTS = [("ridge", 0.01, 0, None), ("ridge", 0.1, 0, None), ("ridge", 1.0, 0, None), ("lag2", 0.1, 2, None),
-                ("lag2", 1.0, 2, None), ("lag5", 1.0, 5, None), ("rank64", 0.1, 0, 64), ("rank128", 0.1, 0, 128)]
+MAP_VARIANTS = [("ridge", 0.1, 0, None), ("lag2", 1.0, 2, None), ("lag5", 1.0, 5, None), ("rank64", 0.1, 0, 64)]
+# v2 (after v1: lag5_l1 best on validation): controls and wider lags. "shuf" = same windows, random pairing.
+MAP_VARIANTS_V2 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf", 1.0, 5, None), ("lag5", 10.0, 5, None),
+                   ("lag10", 1.0, 10, None), ("lag10", 10.0, 10, None)]
+MAP_SET = 1
 
 
 def lagged(x, L):
@@ -742,12 +745,18 @@ _x, _w = torch.randn(2, 306, 7), torch.randn(306, 306 * 3)  # self-check: lagged
 assert torch.allclose(torch.einsum("ij,bjt->bit", _w, lagged(_x, 1)), F.conv1d(_x, _w.reshape(306, 306, 3), padding=1), atol=1e-3)
 
 
-def rich_map(src, dst, lam, L=0, rank=None):
+def map_stats(src, dst, L):
     d = 306 * (2 * L + 1)
     cxx = torch.zeros(d, d, device=dev, dtype=torch.float64); cyx = torch.zeros(306, d, device=dev, dtype=torch.float64)
-    for b in range(0, len(src), 256):
-        xs, xd = lagged(batch(src[b:b + 256])[0].double(), L), batch(dst[b:b + 256])[0].double()
+    for b in range(0, len(src), 64):
+        xs, xd = lagged(batch(src[b:b + 64])[0].double(), L), batch(dst[b:b + 64])[0].double()
         cxx += torch.einsum("bit,bjt->ij", xs, xs); cyx += torch.einsum("bit,bjt->ij", xd, xs)
+    return cxx, cyx
+
+
+def rich_map(src, dst, lam, L=0, rank=None, stats=None):
+    d = 306 * (2 * L + 1)
+    cxx, cyx = stats or map_stats(src, dst, L)
     W = cyx @ torch.linalg.inv(cxx + lam * cxx.diagonal().mean() * torch.eye(d, device=dev, dtype=torch.float64))
     if rank:  # reduced-rank ridge: keep the top principal directions of the predicted sub-0 signal
         u = torch.linalg.eigh(W @ cxx @ W.T)[1][:, -rank:]
@@ -767,9 +776,14 @@ def maps_study(seed, mode):
         ev = [(rb, [i]) for i in range(len(rb["words"]))]
         new, ref = paired_windows(cal)
         row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
-        for name, lam, L, rank in MAP_VARIANTS:
+        shuf = [ref[i] for i in np.random.default_rng(7).permutation(len(ref))]  # as fit_alignment's "alignshuf"
+        cache = {}
+        for name, lam, L, rank in (MAP_VARIANTS if MAP_SET == 1 else MAP_VARIANTS_V2):
+            key = (L, name.endswith("shuf"))
+            if key not in cache:
+                cache[key] = map_stats(new, shuf if key[1] else ref, L)
             model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
-            model.A = nn.Parameter(rich_map(new, ref, lam, L, rank), requires_grad=False); recalibrate_bn(model, cal)
+            model.A = nn.Parameter(rich_map(None, None, lam, L, rank, cache[key]), requires_grad=False); recalibrate_bn(model, cal)
             sc = score(*embed(model, None, None, segs=ev), tau, torch.Generator(device=dev).manual_seed(seed))
             row[f"{name}_l{lam:g}"] = {n: v["bal_top10"] for n, v in sc.items() if n.startswith("top")}
         out["per_subject"][k] = row
