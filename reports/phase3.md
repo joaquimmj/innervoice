@@ -312,3 +312,8 @@ first recording ≥ 10 min (sub-1…4, 13…18); none of sub-23…32 does.
   to design or select it, by a similar margin as on the original 8 test subjects (+1.56).
 - Over all 18 never-seen subjects with 10-min calibration, the label-free lagged alignment lifts 50-word accuracy
   from ≈ 24.6 % zero-shot to ≈ 32.7 %, with no word label from the new subject.
+
+### 8d. 5-minute calibration on all 28 never-seen subjects — preregistered (written before the run)
+Same fixed map (lag5 λ 1, chosen at 10 min, not re-tuned), first 5 min of recording A, sub-1…18 and 23…32 (as §1f),
+decoders phase3_emb_v1, 3 seeds. Primary: lag5 − ridge λ 0.1 at 50 words, paired bootstrap 95 % CI over subjects;
+supported if the lower bound > 0. Secondary: 250 words; lag5 − random pairing; lag10 (exploratory). Reported whatever the sign.

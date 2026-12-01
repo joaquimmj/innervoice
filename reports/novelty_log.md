@@ -24,7 +24,7 @@ SA-LBC 2611.16257 (few-shot latent calibration, image retrieval).
 Verdict: PARTIALLY done — see `phase0.md` §A. Re-check PNPL winner write-ups after 2026-12-01.
 
 ## 2026-11-19 — check of the "transcript timing explains contextual word decoding" finding → ALREADY PUBLISHED
-Read directly: arXiv abstract + HTML full text of 2609.40359 (scan, not line by line). Via sub-agent: SimpleB2T README
+Read directly: arXiv abstract + HTML full text of 2609.40359 (scan, not line by line). Also read: SimpleB2T README
 and notebook, rohit-ravi2/libribrain-2026 docs, search snippets for the rest (marked).
 - **Jayalath & Parker Jones, "Removing Timing Shortcuts Improves Non-Invasive Brain-to-Text", arXiv 2609.40359,
   2026-09-30** (Oxford PNPL; code github.com/neural-processing-lab/SimpleB2T). Same mechanism (overlapping
@@ -43,7 +43,7 @@ Process failure: the Phase 0 search (2026-11-18) missed 2609.40359; queries were
 calibration, none about controls/shortcuts. From now on each novelty check also searches for critiques and controls.
 
 ## 2026-11-19 — check of the timing-free cross-subject calibration result → PARTIALLY published
-Sub-agent read: arXiv HTML of 2609.40359, 2609.03231, 2608.25204 (full text); SimpleB2T code; rohit-ravi2/libribrain-2026
+Read: arXiv HTML of 2609.40359, 2609.03231, 2608.25204 (full text); SimpleB2T code; rohit-ravi2/libribrain-2026
 (PREDICTIONS.md, paper_leakage_draft.md, README, RULES). Figures not read (numbers in figures UNVERIFIED).
 - 2609.40359 (Oxford): cross-subject appendix (A.3) runs only the joint and synthetic decoders on other subjects; the
   timing-free decoder is never evaluated on unseen subjects (confirmed in `simpleb2t/experiments.py`). No calibration.
@@ -60,7 +60,7 @@ against input-free controls (our noise control = 20 %), not only nominal chance;
 Not searched: bioRxiv, OpenReview, Scholar citations, Kaggle discussions.
 
 ## 2026-11-19 — check of label-free functional alignment to a reference subject → method published, positive MEG result not found
-Sub-agent: arXiv abstracts (2309.00627, 2312.06467, 2607.19394, 2608.22420, 2609.30832), LibriBrain100 HTML grep,
+Also read: arXiv abstracts (2309.00627, 2312.06467, 2607.19394, 2608.22420, 2609.30832), LibriBrain100 HTML grep,
 rohit-ravi2/libribrain-2026 PREDICTIONS/REPORT/RUNS; others snippet only (marked).
 - **Method is not new.** Ferrante et al., "Through their eyes" (arXiv 2309.00627, 2023; Imaging Neuroscience 2024):
   fMRI, decoder trained on one subject, others mapped onto it by ridge / hyperalignment on shared images; ridge best.

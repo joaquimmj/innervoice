@@ -736,6 +736,7 @@ MAP_VARIANTS_V2 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf",
 # v3 confirmatory set (preregistered in reports/phase3.md §8c): selected map, its control, the best unselected variant.
 MAP_VARIANTS_V3 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf", 1.0, 5, None), ("lag10", 1.0, 10, None)]
 MAP_SET = 1
+MAP_K = None  # calibration minutes for the map study (None = AUG_K)
 
 
 def lagged(x, L):
@@ -771,10 +772,10 @@ def maps_study(seed, mode):
     assert ck["types"] == all_types and ck["n_train_types"] == n_train_types, "checkpoint vocabulary differs from this data"
     state, tau, out = ck["state"], ck["tau"], dict(seed=seed, mode=mode, tau=ck["tau"], per_subject={})
     for k in val_keys + test_keys:
-        if k not in subject_recs or subject_recs[k][0]["x"].shape[1] < AUG_K * 60 * FS:
+        if k not in subject_recs or subject_recs[k][0]["x"].shape[1] < (MAP_K or AUG_K) * 60 * FS:
             continue
         ra, rb = subject_recs[k][:2]
-        cal = [(ra, [i]) for i, w in enumerate(ra["words"]) if w[1] + WIN <= AUG_K * 60 * FS]
+        cal = [(ra, [i]) for i, w in enumerate(ra["words"]) if w[1] + WIN <= (MAP_K or AUG_K) * 60 * FS]
         ev = [(rb, [i]) for i in range(len(rb["words"]))]
         new, ref = paired_windows(cal)
         row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
