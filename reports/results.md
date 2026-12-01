@@ -22,3 +22,4 @@
 | phase3_roundtrip_v1 | 3 | round-trip map noise (sub-0 → k → sub-0), 8 new subjects, @50 | sub-0 44.3 → 38.8 through round trip; augft 30.5 vs plain fine-tune 31.1 (−0.57 [−1.14, +0.05]) — negative | script 4b70693 |
 | phase3_maps_v1 | 3 | lagged / reduced-rank label-free maps, 8 new subjects, @50 | ridge 30.7 → ±100 ms lagged 32.3 (+1.56 [+0.37, +2.65] 6/8; chosen on validation) | script 6270bd2 |
 | phase3_maps_v2 | 3 | control: lagged map with random pairing; ±200 ms lags | lag5 32.3 vs random pairing 23.0 (zero-shot 26.4); lag10 33.6 (not selected on validation) | script 434ea51 |
+| phase3_maps_v3 | 3 | preregistered confirmation, 10 fresh subjects, @50 | ridge 31.3 → lag5 33.0 (+1.63 [+0.76, +2.47] 8/10); zero 23.1; random pairing 23.3 | script 07cdc6e |

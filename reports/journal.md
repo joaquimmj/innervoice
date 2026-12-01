@@ -166,3 +166,6 @@ sub-13…32 are prepared).
 - Pending control (random pairing with the same lagged map) and wider lags: v2 on CPU.
 - 3-seed control: lagged map with random pairing 23.0 (< zero-shot 26.4) → gain is stimulus-locked. Selected lag5 λ 1
   stays (validation); ±200 ms better on test (33.6) but not selected.
+
+## 2026-12-01 13:20 UTC — preregistered confirmation on 10 fresh subjects: confirmed
+- lag5 − ridge +1.63 [+0.76, +2.47] 8/10 at 50 words, +0.99 [+0.70, +1.24] 10/10 at 250; random pairing 23.3 (zero 23.1).
