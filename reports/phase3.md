@@ -343,3 +343,13 @@ leave-one-out (3 per validation subject, 4 for test subjects). Test: 10 min, the
 3 seeds. Primary: selected variant − lag5 @50, paired bootstrap 95 % CI; supported if lower bound > 0. If neither
 variant beats lag5 on validation, the result is reported as negative and test numbers as descriptive only.
 Caveat: all 18 test subjects appeared in §8 or §8c–d; the variant is chosen on validation only.
+
+**Results (3 seeds, seed-averaged, paired bootstrap 95 % CI over subjects).**
+- Selection (validation, 4 subjects, leave-one-out references): lag5 35.9, `lag5grp` 36.5 (+0.60, 4/4), `lag5ref` 34.5
+  (−1.34) → `lag5grp` selected.
+- Primary (18 test subjects, 10 min, @50): lag5 32.7 → lag5grp 33.3, **+0.61 [+0.03, +1.23], 11/18** → supported by
+  the rule (lower bound > 0), but small and fragile: barely above 0, only 11 of 18 subjects improve.
+- 250 words: +0.10 [−0.12, +0.34] 9/18 (no gain). `lag5ref` − lag5 @50: +0.24 [−0.52, +0.89] (not selected).
+- Zero-shot 24.5. Reading: denoising the target with 4 reference subjects adds at most about half a point; the lagged
+  map (§8c–d) remains the main gain. Not confirmed on subjects outside §8–§8d; not worth a separate claim.
+- Files: `results/phase3_maps_v5/` (launched from commit 12d41db).

@@ -24,3 +24,4 @@
 | phase3_maps_v2 | 3 | control: lagged map with random pairing; ±200 ms lags | lag5 32.3 vs random pairing 23.0 (zero-shot 26.4); lag10 33.6 (not selected on validation) | script 434ea51 |
 | phase3_maps_v3 | 3 | preregistered confirmation, 10 fresh subjects, @50 | ridge 31.3 → lag5 33.0 (+1.63 [+0.76, +2.47] 8/10); zero 23.1; random pairing 23.3 | script 07cdc6e |
 | phase3_maps_v4 | 3 | preregistered 5-min calibration, 28 subjects, @50 | ridge 29.4 → lag5 30.7 (+1.34 [+0.63, +2.08] 23/28); zero 24.9; random pairing 22.2 | script 70a9002 |
+| phase3_maps_v5 | 3 | group target (4 reference subjects), 18 subjects, 10 min, @50 | lag5 32.7 → lag5grp 33.3 (+0.61 [+0.03, +1.23] 11/18); @250 +0.10 [−0.12, +0.34]; zero 24.5 | script 12d41db |

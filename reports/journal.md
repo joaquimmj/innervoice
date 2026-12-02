@@ -172,3 +172,7 @@ sub-13…32 are prepared).
 
 ## 2026-12-01 19:30 UTC — preregistered 5-min test on 28 subjects: confirmed
 - lag5 − ridge +1.34 [+0.63, +2.08] 23/28 at 50 words, +0.61 [+0.31, +0.90] 21/28 at 250; zero 24.9 → lag5 30.7; random pairing 22.2.
+
+## 2026-12-02 03:30 UTC — group target (§8e): marginal
+- Selected on validation (lag5grp, +0.60, 4/4). Test 18 subjects, 10 min: +0.61 [+0.03, +1.23] 11/18 at 50 words,
+  +0.10 [−0.12, +0.34] at 250. Rule met but effect small; lagged map stays the main result.
