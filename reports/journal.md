@@ -176,3 +176,6 @@ sub-13…32 are prepared).
 ## 2026-12-02 03:30 UTC — group target (§8e): marginal
 - Selected on validation (lag5grp, +0.60, 4/4). Test 18 subjects, 10 min: +0.61 [+0.03, +1.23] 11/18 at 50 words,
   +0.10 [−0.12, +0.34] at 250. Rule met but effect small; lagged map stays the main result.
+
+## 2026-12-02 21:30 UTC — lagged map then fine-tune (§8f): negative
+- lag5ft − ridgeft −0.44 [−1.63, +0.78] 7/18; lag5ft − lag5 −1.06. Best remains lag5 alone (32.7, no labels).

@@ -360,3 +360,17 @@ Fixed settings, no selection: fine-tune = 100 steps, lr 1e-4, all weights and th
 Arms: `ft` (plain fine-tune), `ridge`, `ridgeft`, `lag5`, `lag5ft`. 10 min, the 18 subjects with ≥ 10 min (1–18), 3 seeds.
 Primary: lag5ft − ridgeft @50, paired bootstrap 95 % CI; supported if lower bound > 0. Secondary: lag5ft − lag5,
 lag5ft − ft, 250 words. Reported whatever the sign. Caveat: the 18 subjects were used in §8–§8e.
+
+**Results (3 seeds, 18 subjects, 10 min, seed-averaged, paired bootstrap 95 % CI): primary not supported (negative).**
+
+| @50 words | zero | ft | ridge | ridge→ft | lag5 | lag5→ft |
+|---|---|---|---|---|---|---|
+| top-10 % | 24.5 | 30.9 | 31.1 | 32.0 | **32.7** | 31.6 |
+
+- Primary, lag5ft − ridgeft @50: −0.44 [−1.63, +0.78], 7/18 → not supported.
+- Fine-tuning after the lagged map hurts: lag5ft − lag5 −1.06 [−2.08, +0.05], 4/18. At 250 words: −0.03 [−0.61, +0.57].
+- ridgeft reproduces §5 (32.0) and beats plain ft (+1.17 [+0.15, +2.25]). The label-free lagged map alone (32.7) is
+  as good as ridge then supervised fine-tune (32.0), and uses no labels.
+- Likely cause, not tested: the trainable lagged map has 11× more weights (306×306×11) and is fine-tuned with the
+  same steps and lr as the 306×306 map; freezing it during fine-tuning would be the next test.
+- Files: `results/phase3_maps_v6/` (launched from commit b9c8e13).
