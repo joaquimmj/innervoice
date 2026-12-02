@@ -353,3 +353,10 @@ Caveat: all 18 test subjects appeared in §8 or §8c–d; the variant is chosen 
 - Zero-shot 24.5. Reading: denoising the target with 4 reference subjects adds at most about half a point; the lagged
   map (§8c–d) remains the main gain. Not confirmed on subjects outside §8–§8d; not worth a separate claim.
 - Files: `results/phase3_maps_v5/` (launched from commit 12d41db).
+
+### 8f. Lagged map, then supervised fine-tune — rule written before the run
+Question: does the lagged map also improve the best pipeline (§5: ridge map then fine-tune, 32.0 % at 10 min)?
+Fixed settings, no selection: fine-tune = 100 steps, lr 1e-4, all weights and the map trainable (as `alignfull`).
+Arms: `ft` (plain fine-tune), `ridge`, `ridgeft`, `lag5`, `lag5ft`. 10 min, the 18 subjects with ≥ 10 min (1–18), 3 seeds.
+Primary: lag5ft − ridgeft @50, paired bootstrap 95 % CI; supported if lower bound > 0. Secondary: lag5ft − lag5,
+lag5ft − ft, 250 words. Reported whatever the sign. Caveat: the 18 subjects were used in §8–§8e.

@@ -378,6 +378,20 @@ def recalibrate_bn(model, cal):
     model.eval()
 
 
+def finetune(model, cal, steps, lr, seed, shuffle=False):
+    """Supervised fine-tuning of every trainable weight on the labelled calibration windows."""
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0)
+    r = np.random.default_rng(seed)
+    for _ in range(steps):  # eval mode: fixed BatchNorm statistics, no dropout
+        x, y, gi, pad, tf = batch([cal[i] for i in r.integers(0, len(cal), min(256, len(cal)))])
+        if shuffle:
+            y = y[torch.randperm(len(y), device=y.device)]
+        cand = torch.unique(torch.cat([y, torch.multinomial(neg_p, min(N_NEG, n_train_types)).to(dev)]))
+        loss = F.cross_entropy(model.logit_scale.exp().clamp(max=100) * model(x, gi, pad, tf) @ E[cand].T,
+                               torch.searchsorted(cand, y))
+        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+
+
 def adapt_and_score(state, cal, ev, method, steps, lr, tau, seed):
     model = Decoder(use_pos=False).to(dev)
     model.load_state_dict(state)
@@ -416,16 +430,7 @@ def adapt_and_score(state, cal, ev, method, steps, lr, tau, seed):
                 opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
             steps = 0
     if steps:
-        opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0)
-        r = np.random.default_rng(seed)
-        for _ in range(steps):  # eval mode: fixed BatchNorm statistics, no dropout
-            x, y, gi, pad, tf = batch([cal[i] for i in r.integers(0, len(cal), min(256, len(cal)))])
-            if method == "fullshuf":
-                y = y[torch.randperm(len(y), device=y.device)]
-            cand = torch.unique(torch.cat([y, torch.multinomial(neg_p, min(N_NEG, n_train_types)).to(dev)]))
-            loss = F.cross_entropy(model.logit_scale.exp().clamp(max=100) * model(x, gi, pad, tf) @ E[cand].T,
-                                   torch.searchsorted(cand, y))
-            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+        finetune(model, cal, steps, lr, seed, shuffle=method == "fullshuf")
     sc = score(*embed(model, None, None, segs=ev), tau, torch.Generator(device=dev).manual_seed(seed))
     out = {k: v["bal_top10"] for k, v in sc.items() if isinstance(v, dict)}
     out.update({f"{k}_top1": v["bal_top1"] for k, v in sc.items() if isinstance(v, dict) and k.startswith("agg")})
@@ -741,6 +746,9 @@ MAP_VARIANTS_V3 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf",
 # choice among variants is leave-one-out on validation. "grp": sub-0 and references weighted equally; "ref": references
 # only (sub-0 used where no reference matches). Averaging targets = stacking the extra (x, y) pairs in least squares.
 MAP_VARIANTS_V4 = [("lag5", 1.0, 5, None), ("lag5grp", 1.0, 5, None), ("lag5ref", 1.0, 5, None)]
+# v5 map then supervised fine-tune (as "alignfull": 100 steps, lr 1e-4, map trainable too); "ft" = plain fine-tune.
+MAP_VARIANTS_V5 = [("ridge", 0.1, 0, None), ("ridgeft", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5ft", 1.0, 5, None)]
+FT_STEPS, FT_LR = 100, 1e-4
 MAP_SET = 1
 MAP_K = None  # calibration minutes for the map study (None = AUG_K)
 
@@ -824,19 +832,24 @@ def maps_study(seed, mode):
         row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
         shuf = [ref[i] for i in np.random.default_rng(7).permutation(len(ref))]  # as fit_alignment's "alignshuf"
         cache = {}
-        variants = {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3, 4: MAP_VARIANTS_V4}[MAP_SET]
+        variants = {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3, 4: MAP_VARIANTS_V4, 5: MAP_VARIANTS_V5}[MAP_SET]
+        if MAP_SET == 5:
+            row["ft"] = {n: v for n, v in adapt_and_score(state, cal, ev, "full", FT_STEPS, FT_LR, tau, seed).items() if n.startswith("top")}
         refs = [m for m in (reference_map(v) for v in val_keys if v != k and v in subject_recs) if m[0] is not None]
         if any(n.endswith(("grp", "ref")) for n, *_ in variants):
             row["n_refs"] = len(refs)
         for name, lam, L, rank in variants:
+            ft, name = name.endswith("ft"), name[:-2] if name.endswith("ft") else name
             key = (L, next((s for s in ("shuf", "grp", "ref") if name.endswith(s)), ""))
             if key not in cache:
                 cache[key] = (group_stats(new, ref, refs, L, 1.0 if key[1] == "grp" else 0.0) if key[1] in ("grp", "ref")
                               else map_stats(new, shuf if key[1] == "shuf" else ref, L))
             model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
-            model.A = nn.Parameter(rich_map(None, None, lam, L, rank, cache[key]), requires_grad=False); recalibrate_bn(model, cal)
+            model.A = nn.Parameter(rich_map(None, None, lam, L, rank, cache[key]), requires_grad=ft); recalibrate_bn(model, cal)
+            if ft:
+                finetune(model, cal, FT_STEPS, FT_LR, seed)
             sc = score(*embed(model, None, None, segs=ev), tau, torch.Generator(device=dev).manual_seed(seed))
-            row[f"{name}_l{lam:g}"] = {n: v["bal_top10"] for n, v in sc.items() if n.startswith("top")}
+            row[f"{name}{'ft' if ft else ''}_l{lam:g}"] = {n: v["bal_top10"] for n, v in sc.items() if n.startswith("top")}
         out["per_subject"][k] = row
         print("maps", seed, k, {a: round(b[f"top{RETRIEVAL_SIZES[0]}"], 3) for a, b in row.items() if isinstance(b, dict)}, flush=True)
     return out

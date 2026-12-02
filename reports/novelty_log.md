@@ -145,3 +145,7 @@ reference data projected through subject mapping / round trip / hyperalignment.
   "Through their eyes"), functional-alignment benchmark (bioRxiv 2020.12.07.415000), arXiv:2312.06467, arXiv:2502.05034; snippets only, to verify.
 - Multi-subject shared responses (SRM, MCCA) are standard; using them to denoise a single-subject target of a lagged
   MEG map is an engineering variant here, no novelty claim on its own.
+
+## 2026-12-02 — pre-check: map then fine-tune
+- Same combination as our §5 `alignfull` (ridge map then fine-tune) with the lagged map; the 2026-12-01 searches
+  (lagged / label-free MEG new-subject alignment) cover it. No new method, no novelty claim.

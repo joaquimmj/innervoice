@@ -85,3 +85,8 @@ def test_xsub_smoke(tmp_path):
     mp = json.loads((tmp_path / "xsub_result.json").read_text())["runs"][0]["per_subject"]
     assert {"lag5_l1", "lag5grp_l1", "lag5ref_l1"} <= set(mp["sub5"]) and mp["sub5"]["n_refs"] == 1 and mp["sub1"]["n_refs"] == 0
     assert mp["sub1"]["lag5grp_l1"] == mp["sub1"]["lag5ref_l1"] == mp["sub1"]["lag5_l1"]  # no reference -> plain target
+    (tmp_path / "xsub_maps5.py").write_text(code.replace('STUDY = "outcal"', 'STUDY = "maps"').replace("MAP_SET = 1", "MAP_SET = 5"))
+    r = subprocess.run([sys.executable, str(tmp_path / "xsub_maps5.py")], env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-3000:]
+    mp = json.loads((tmp_path / "xsub_result.json").read_text())["runs"][0]["per_subject"]["sub5"]
+    assert {"ft", "ridge_l0.1", "ridgeft_l0.1", "lag5_l1", "lag5ft_l1"} <= set(mp) and 0 <= mp["lag5ft_l1"]["top5"] <= 1
