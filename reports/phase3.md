@@ -374,3 +374,9 @@ lag5ft − ft, 250 words. Reported whatever the sign. Caveat: the 18 subjects we
 - Likely cause, not tested: the trainable lagged map has 11× more weights (306×306×11) and is fine-tuned with the
   same steps and lr as the 306×306 map; freezing it during fine-tuning would be the next test.
 - Files: `results/phase3_maps_v6/` (launched from commit b9c8e13).
+
+### 8g. Fine-tune with the map frozen — rule written before the run
+After §8f (fine-tuning the trainable lagged map hurt), same setting (18 subjects, 10 min, 3 seeds, 100 steps, lr 1e-4)
+with the map frozen during fine-tuning: `lag5ftfrz`, `ridgeftfrz`; `lag5`, `lag5ft`, `ft` repeated.
+Primary: lag5ftfrz − lag5 @50, paired bootstrap 95 % CI; supported if lower bound > 0. Secondary: lag5ftfrz − ridgeft
+(§8f, 32.0), 250 words. Reported whatever the sign. Same caveat on subjects as §8e–f.

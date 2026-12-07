@@ -748,6 +748,8 @@ MAP_VARIANTS_V3 = [("ridge", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5shuf",
 MAP_VARIANTS_V4 = [("lag5", 1.0, 5, None), ("lag5grp", 1.0, 5, None), ("lag5ref", 1.0, 5, None)]
 # v5 map then supervised fine-tune (as "alignfull": 100 steps, lr 1e-4, map trainable too); "ft" = plain fine-tune.
 MAP_VARIANTS_V5 = [("ridge", 0.1, 0, None), ("ridgeft", 0.1, 0, None), ("lag5", 1.0, 5, None), ("lag5ft", 1.0, 5, None)]
+# v6 (after v5: fine-tuning the trainable lagged map hurt): "ftfrz" = same fine-tune with the map frozen.
+MAP_VARIANTS_V6 = [("lag5", 1.0, 5, None), ("lag5ft", 1.0, 5, None), ("lag5ftfrz", 1.0, 5, None), ("ridgeftfrz", 0.1, 0, None)]
 FT_STEPS, FT_LR = 100, 1e-4
 MAP_SET = 1
 MAP_K = None  # calibration minutes for the map study (None = AUG_K)
@@ -832,24 +834,25 @@ def maps_study(seed, mode):
         row = dict(zero=adapt_and_score(state, [], ev, "zero", 0, 0.0, tau, seed), n_pairs=len(new))
         shuf = [ref[i] for i in np.random.default_rng(7).permutation(len(ref))]  # as fit_alignment's "alignshuf"
         cache = {}
-        variants = {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3, 4: MAP_VARIANTS_V4, 5: MAP_VARIANTS_V5}[MAP_SET]
-        if MAP_SET == 5:
+        variants = {1: MAP_VARIANTS, 2: MAP_VARIANTS_V2, 3: MAP_VARIANTS_V3, 4: MAP_VARIANTS_V4, 5: MAP_VARIANTS_V5, 6: MAP_VARIANTS_V6}[MAP_SET]
+        if MAP_SET in (5, 6):
             row["ft"] = {n: v for n, v in adapt_and_score(state, cal, ev, "full", FT_STEPS, FT_LR, tau, seed).items() if n.startswith("top")}
         refs = [m for m in (reference_map(v) for v in val_keys if v != k and v in subject_recs) if m[0] is not None]
         if any(n.endswith(("grp", "ref")) for n, *_ in variants):
             row["n_refs"] = len(refs)
         for name, lam, L, rank in variants:
-            ft, name = name.endswith("ft"), name[:-2] if name.endswith("ft") else name
+            tag = next((s for s in ("ftfrz", "ft") if name.endswith(s)), "")
+            ft, name = bool(tag), name[:len(name) - len(tag)]
             key = (L, next((s for s in ("shuf", "grp", "ref") if name.endswith(s)), ""))
             if key not in cache:
                 cache[key] = (group_stats(new, ref, refs, L, 1.0 if key[1] == "grp" else 0.0) if key[1] in ("grp", "ref")
                               else map_stats(new, shuf if key[1] == "shuf" else ref, L))
             model = Decoder(use_pos=False).to(dev); model.load_state_dict(state); model.eval()
-            model.A = nn.Parameter(rich_map(None, None, lam, L, rank, cache[key]), requires_grad=ft); recalibrate_bn(model, cal)
+            model.A = nn.Parameter(rich_map(None, None, lam, L, rank, cache[key]), requires_grad=tag == "ft"); recalibrate_bn(model, cal)
             if ft:
                 finetune(model, cal, FT_STEPS, FT_LR, seed)
             sc = score(*embed(model, None, None, segs=ev), tau, torch.Generator(device=dev).manual_seed(seed))
-            row[f"{name}{'ft' if ft else ''}_l{lam:g}"] = {n: v["bal_top10"] for n, v in sc.items() if n.startswith("top")}
+            row[f"{name}{tag}_l{lam:g}"] = {n: v["bal_top10"] for n, v in sc.items() if n.startswith("top")}
         out["per_subject"][k] = row
         print("maps", seed, k, {a: round(b[f"top{RETRIEVAL_SIZES[0]}"], 3) for a, b in row.items() if isinstance(b, dict)}, flush=True)
     return out
