@@ -179,3 +179,6 @@ sub-13…32 are prepared).
 
 ## 2026-12-02 21:30 UTC — lagged map then fine-tune (§8f): negative
 - lag5ft − ridgeft −0.44 [−1.63, +0.78] 7/18; lag5ft − lag5 −1.06. Best remains lag5 alone (32.7, no labels).
+
+## 2026-12-08 — handoff
+- State and next steps written to `reports/handoff.md`. §8g (frozen-map fine-tune) coded and committed, not run.

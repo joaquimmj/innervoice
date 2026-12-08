@@ -12,4 +12,4 @@
 Reports to Joaquim: French, ≤5 lines, numbers. Code/papers: English. Stop points: end of each phase, any spend, any result announcement, any external draft, making the repo public. Max 6 h GPU in a row; keep 5 h/week reserve.
 
 # Where we are
-See `reports/journal.md` (latest entry) and `reports/phase0.md`.
+See `reports/handoff.md` (state + next steps), then `reports/journal.md` (latest entry).
