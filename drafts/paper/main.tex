@@ -270,6 +270,14 @@ does not help (best +0.45 [$-0.62$, 1.69]; larger steps $-1.3$ to $-1.7$).
 \item \emph{Output calibration.} Centring the output embeddings helps slightly without alignment (+0.73 [0.09, 1.39])
 and not after it; a hubness correction (CSLS) hurts ($-6.29$ after alignment).
 \item \emph{Seed ensembles} give no zero-shot gain (+0.27 [$-0.80$, 1.21]).
+\item \emph{Group target.} Averaging the subject-0 target with the windows of the 4 validation subjects, each mapped
+into subject 0's space without labels, adds at most half a point to the lagged map (18 subjects, 10 minutes:
++0.61 [0.03, 1.23], 11 of 18; +0.10 [$-0.12$, 0.34] at 250 words). The variant was chosen on validation, but all 18
+subjects had been used in earlier tests, and the effect is too small to claim.
+\item \emph{Lagged map, then supervised fine-tuning.} Fine-tuning all weights, map included, after the lagged map does
+not beat fine-tuning after the instantaneous map ($-0.44$ [$-1.63$, 0.78], 7 of 18, preregistered) and lowers the
+lagged map's own score (32.7\% $\to$ 31.6\%, $-1.06$ [$-2.08$, 0.05]). Without any label, the lagged map alone (32.7\%)
+matches the instantaneous map followed by supervised fine-tuning (32.0\%).
 \end{itemize}
 
 \section{Discussion}
