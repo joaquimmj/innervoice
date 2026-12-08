@@ -392,3 +392,12 @@ Primary: lag5 − align @50, per-subject mean over the 3 seeds, paired bootstrap
 the lower bound > 0. Secondary: lag5 − lag5shuf, 250 words, seed-44 replication of §5 (align − zero). Reported whatever
 the sign. Caveat: subjects 5–12 were the test set of §8's selection study (map chosen on validation subjects 19–22).
 Analysis: `cd scripts && python analyze_megxl_xsub.py <shortcut_result.json of each seed>`.
+
+### 8i. More training data for timing-free MEG-XL — rule written before the run
+Question: does timing-free MEG-XL improve with more sub-0 data, on new subjects, with and without the label-free maps?
+Same script and setting as §8h, except TRAIN_PCT = 0.35 (≈ 2.3× §5's 15 %; largest share that fits one 12 h Kaggle
+session: 15 % took 3.6–3.8 h, so ≈ 8 h expected). Seeds 42, 43, 44; 8 new subjects (5–12). Arms: zero, align, alignshuf,
+lag5, lag5shuf (all from the same run). Primary: zero-shot and align at 35 % vs 15 % (§8h seeds), @50, per-subject mean
+over seeds, paired bootstrap 95 % CI; "more data helps" if the lower bound of align(35 %) − align(15 %) > 0. Secondary:
+lag5 − align at 35 %, 250 words. Reported whatever the sign. If the first run exceeds 11 h, the other seeds use 0.3 and
+the change is logged here before they start.
