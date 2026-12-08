@@ -188,4 +188,4 @@ sub-13…32 are prepared).
 - §8h rule written (lagged map inside timing-free MEG-XL). Launched `innervoice-megxl-xsub-s44` (GPU, ≈ 4.2 h, commit e623780);
   seeds 42 and 43 to re-run one at a time after it.
 - Kaggle now reached through the `innervoice` cloud environment (key injected by the proxy, never in the repo).
-- §8g smoke test running locally; Kaggle CPU runs to launch once it passes.
+- §8g smoke test passed (7 tests, 20 min). Launched `innervoice-frz-s0/s1/s2` (Kaggle CPU, ≈ 5–8 h each, commit 0646d83).
