@@ -182,3 +182,10 @@ sub-13…32 are prepared).
 
 ## 2026-12-08 — handoff
 - State and next steps written to `reports/handoff.md`. §8g (frozen-map fine-tune) coded and committed, not run.
+
+## 2026-12-08 22:30 UTC — paper updated; MEG-XL lagged map launched
+- Paper: §8e (group target, marginal) and §8f (lagged map then fine-tune, negative) added to "Negative results"; PDF rebuilt.
+- §8h rule written (lagged map inside timing-free MEG-XL). Launched `innervoice-megxl-xsub-s44` (GPU, ≈ 4.2 h, commit e623780);
+  seeds 42 and 43 to re-run one at a time after it.
+- Kaggle now reached through the `innervoice` cloud environment (key injected by the proxy, never in the repo).
+- §8g smoke test running locally; Kaggle CPU runs to launch once it passes.
