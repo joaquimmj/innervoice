@@ -16,10 +16,14 @@ def main(paths):
     val = lambda key: {s: float(np.mean([r[s][key] for r in runs])) for s in subs}
     fmt = lambda d: f"{100 * d['mean']:+6.2f} [{100 * d['lo']:+6.2f}, {100 * d['hi']:+6.2f}] {d['improved']}/{d['n']}"
     print(f"{len(subs)} subjects, {len(runs)} seed(s)")
+    conds = [c for c in ("zero", "align", "alignshuf", "lag5", "lag5shuf")  # lag5*: only in runs that have them
+             if all(f"{c}_top10_50" in r[s] for r in runs for s in subs)]
+    pairs = [(a, b) for a, b in (("align", "zero"), ("alignshuf", "zero"), ("align", "alignshuf"),
+                                 ("lag5", "align"), ("lag5", "lag5shuf"), ("lag5", "zero")) if a in conds and b in conds]
     for n in (50, 250):
-        v = {c: val(f"{c}_top10_{n}") for c in ("zero", "align", "alignshuf")}
+        v = {c: val(f"{c}_top10_{n}") for c in conds}
         print(f"top-10 @{n}: " + "  ".join(f"{c} {100 * np.mean(list(x.values())):.2f}" for c, x in v.items()))
-        for a, b in (("align", "zero"), ("alignshuf", "zero"), ("align", "alignshuf")):
+        for a, b in pairs:
             print(f"  {a} - {b}: {fmt(summarise({s: v[a][s] - v[b][s] for s in subs}))}")
 
 

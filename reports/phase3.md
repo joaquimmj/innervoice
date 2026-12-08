@@ -380,3 +380,15 @@ After §8f (fine-tuning the trainable lagged map hurt), same setting (18 subject
 with the map frozen during fine-tuning: `lag5ftfrz`, `ridgeftfrz`; `lag5`, `lag5ft`, `ft` repeated.
 Primary: lag5ftfrz − lag5 @50, paired bootstrap 95 % CI; supported if lower bound > 0. Secondary: lag5ftfrz − ridgeft
 (§8f, 32.0), 250 words. Reported whatever the sign. Same caveat on subjects as §8e–f.
+
+### 8h. Lagged map inside timing-free MEG-XL — rule written before the run
+Question: does the lagged map (§8c–d, chosen on our CNN) also help the other architecture (§5)?
+Same setting as §5 (MEG-XL own code, shuffled words, sub-0 Sherlock 2–7, 15 %, 2 epochs; subjects 5–12, ses-12; map
+fitted label-free on the first 10 min of ses-11). New arms in `kaggle/megxl_shortcut/megxl_shortcut.py`: `lag5` (±5
+samples = ±100 ms at 50 Hz, λ 1, the setting fixed in §8, no re-tuning) and `lag5shuf` (same map, random pairing).
+The instantaneous `align` is computed by the same code with L = 0 (checked identical to §5's to 1e-16).
+Seeds 44, then 42 and 43 re-run (the §5 checkpoints were not kept), ≈ 4.2 h GPU each, one at a time.
+Primary: lag5 − align @50, per-subject mean over the 3 seeds, paired bootstrap 95 % CI over the 8 subjects; supported if
+the lower bound > 0. Secondary: lag5 − lag5shuf, 250 words, seed-44 replication of §5 (align − zero). Reported whatever
+the sign. Caveat: subjects 5–12 were the test set of §8's selection study (map chosen on validation subjects 19–22).
+Analysis: `cd scripts && python analyze_megxl_xsub.py <shortcut_result.json of each seed>`.

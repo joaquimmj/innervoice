@@ -27,6 +27,7 @@ SEED = 42
 TASKS = None  # training books of sub-0 (None = all); the cross-subject run excludes Sherlock1, the test book
 XSUB_SUBJECTS = []  # new subjects evaluated after training on Sherlock1 ses-12 (needs SIGNAL="real")
 CAL_MIN, LAM = 10, 0.1  # minutes of the new subject's ses-11 used for the label-free ridge map, ridge strength
+LAG_L, LAG_LAM = 5, 1.0  # lagged map: +-100 ms at 50 Hz, ridge strength; the setting selected in kaggle/xsub (phase3 §8)
 MEGXL_COMMIT = "97da04171d22e8fe4822cfeb3047a57ecf86b318"
 W = "/kaggle/working"
 os.environ["WANDB_MODE"] = "disabled"
@@ -292,6 +293,35 @@ def balanced_topk(dec, words, cand, k):
     return float(torch.stack([hit[y == c].mean() for c in y.unique()]).mean()), len(rows)
 
 
+def lag_feats(x, L):
+    """(B,306,T) -> (B,306*(2L+1),T), feature c*(2L+1)+k = x[c, t+k-L], zero padded (same layout as kaggle/xsub)."""
+    T = x.shape[-1]
+    xp = np.pad(x, ((0, 0), (0, 0), (L, L)))
+    return np.stack([xp[:, :, k:k + T] for k in range(2 * L + 1)], axis=2).reshape(x.shape[0], -1, T)
+
+
+def fit_map(Xn, X0, lam, L):
+    """Label-free ridge map new subject -> sub-0 on paired windows; L > 0 adds +-L samples of lags. (306, 306, 2L+1)."""
+    d = 306 * (2 * L + 1)
+    cxx, cyx = np.zeros((d, d)), np.zeros((306, d))
+    for b in range(0, len(Xn), 64):
+        xs = lag_feats(Xn[b:b + 64], L)
+        cxx += np.einsum("bit,bjt->ij", xs, xs); cyx += np.einsum("bit,bjt->ij", X0[b:b + 64], xs)
+    return (cyx @ np.linalg.inv(cxx + lam * np.trace(cxx) / d * np.eye(d))).reshape(306, 306, 2 * L + 1)
+
+
+def apply_map(Wm, x):
+    """y[:, t] = sum_k Wm[:, :, k] @ x[:, t+k-L] on a whole (306, T) recording."""
+    L, T = Wm.shape[-1] // 2, x.shape[-1]
+    xp = np.pad(x, ((0, 0), (L, L)))
+    return sum(Wm[:, :, k] @ xp[:, k:k + T] for k in range(2 * L + 1))
+
+
+_r = np.random.default_rng(0)  # self-check: applying the map to a recording = the map on its lagged features
+_x, _w = _r.normal(size=(1, 306, 9)), _r.normal(size=(306, 306 * 3))
+assert np.allclose(apply_map(_w.reshape(306, 306, 3), _x[0]), (_w @ lag_feats(_x, 1)[0]))
+
+
 def xsub_eval():
     assert SIGNAL == "real"
     model, mlp = held["model"].eval(), held["mlp"].eval()
@@ -315,16 +345,14 @@ def xsub_eval():
                  and (key := tuple(w for w, _ in tl[j:j + 6])) in index and index[key]]
         Xn = np.stack([xc[:, s:s + 150] for s, _ in pairs])
         X0 = np.stack([ref_x[i][:, s:s + 150] for _, (i, s) in pairs])
-        cxx = np.einsum("bit,bjt->ij", Xn, Xn)
-        reg = LAM * np.trace(cxx) / 306 * np.eye(306)
-        maps = {"align": np.einsum("bit,bjt->ij", X0, Xn) @ np.linalg.inv(cxx + reg)}
         X0s = X0[np.random.default_rng(7).permutation(len(X0))]  # control: same windows, random pairing
-        maps["alignshuf"] = np.einsum("bit,bjt->ij", X0s, Xn) @ np.linalg.inv(cxx + reg)
+        maps = {"align": fit_map(Xn, X0, LAM, 0), "alignshuf": fit_map(Xn, X0s, LAM, 0),
+                "lag5": fit_map(Xn, X0, LAG_LAM, LAG_L), "lag5shuf": fit_map(Xn, X0s, LAG_LAM, LAG_L)}
         test = make_ds(root, [sub], ["ses-12"], 50)
         raw, xt = test.file_handles[0], zdata(test.file_handles[0])
         row = dict(n_pairs=len(pairs))
         for name, Wm in [("zero", None)] + list(maps.items()):
-            test.file_handles[0] = raw if Wm is None else ArrayH5(raw, (Wm @ xt).astype(np.float32))
+            test.file_handles[0] = raw if Wm is None else ArrayH5(raw, apply_map(Wm, xt).astype(np.float32))
             dec = decode(test, model, mlp)
             for n in (50, 250):
                 cand = torch.nn.functional.normalize(emb[:n], dim=-1)
