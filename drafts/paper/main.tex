@@ -241,6 +241,12 @@ instantaneous one (+1.63 [0.76, 2.47], 8 of 10; +0.99 [0.70, 1.24] at 250 words,
 randomly paired windows falls below zero-shot, so the extra gain also requires stimulus-locked correspondence.
 Wider lags ($\pm$200\,ms) were slightly better on test but were not selected on validation; we report them as
 exploratory. Reduced-rank maps gave no gain.
+\paragraph{Combining the lagged map with supervised calibration.} With 10 minutes of labelled data, fine-tuning the
+decoder with the lagged map kept frozen gives the best result of this study: 33.8\% on the 18 subjects with 10 minutes,
+against 32.6\% for the lagged map alone (+1.16 [0.28, 2.08], 12 of 18, preregistered; +0.77 [0.29, 1.34] at 250 words)
+and 32.0\% for the instantaneous map followed by fine-tuning (+1.78 [0.54, 3.03]). Freezing the map matters: when it is
+fine-tuned with the rest, the score drops to 31.5\% (Section~\ref{s:neg}). These 18 subjects had been used in earlier
+tests; the configuration was fixed before the run.
 \begin{table}[h]\centering\small
 \begin{tabular}{lcc}\toprule
 Top-10 accuracy, 50 words (\%) & 10 min, 10 fresh subjects & 5 min, 28 subjects\\\midrule
@@ -277,7 +283,8 @@ subjects had been used in earlier tests, and the effect is too small to claim.
 \item \emph{Lagged map, then supervised fine-tuning.} Fine-tuning all weights, map included, after the lagged map does
 not beat fine-tuning after the instantaneous map ($-0.44$ [$-1.63$, 0.78], 7 of 18, preregistered) and lowers the
 lagged map's own score (32.7\% $\to$ 31.6\%, $-1.06$ [$-2.08$, 0.05]). Without any label, the lagged map alone (32.7\%)
-matches the instantaneous map followed by supervised fine-tuning (32.0\%).
+matches the instantaneous map followed by supervised fine-tuning (32.0\%). Keeping the map frozen during
+fine-tuning removes the loss (Section~\ref{s:lag}).
 \end{itemize}
 
 \section{Discussion}
