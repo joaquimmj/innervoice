@@ -300,14 +300,19 @@ def lag_feats(x, L):
     return np.stack([xp[:, :, k:k + T] for k in range(2 * L + 1)], axis=2).reshape(x.shape[0], -1, T)
 
 
-def fit_map(Xn, X0, lam, L):
-    """Label-free ridge map new subject -> sub-0 on paired windows; L > 0 adds +-L samples of lags. (306, 306, 2L+1)."""
+def fit_maps(Xn, targets, lam, L):
+    """Label-free ridge maps new subject -> sub-0 on paired windows, one per target array (same source windows, so the
+    source covariance is computed once); L > 0 adds +-L samples of lags. Returns {name: (306, 306, 2L+1)}.
+    Covariances by matrix products (BLAS): np.einsum here is ~80x slower at 306*(2L+1) features."""
     d = 306 * (2 * L + 1)
-    cxx, cyx = np.zeros((d, d)), np.zeros((306, d))
+    cxx, cyx = np.zeros((d, d)), {k: np.zeros((306, d)) for k in targets}
     for b in range(0, len(Xn), 64):
-        xs = lag_feats(Xn[b:b + 64], L)
-        cxx += np.einsum("bit,bjt->ij", xs, xs); cyx += np.einsum("bit,bjt->ij", X0[b:b + 64], xs)
-    return (cyx @ np.linalg.inv(cxx + lam * np.trace(cxx) / d * np.eye(d))).reshape(306, 306, 2 * L + 1)
+        xs = lag_feats(Xn[b:b + 64], L).transpose(1, 0, 2).reshape(d, -1)
+        cxx += xs @ xs.T
+        for k, X0 in targets.items():
+            cyx[k] += X0[b:b + 64].transpose(1, 0, 2).reshape(306, -1) @ xs.T
+    inv = np.linalg.inv(cxx + lam * np.trace(cxx) / d * np.eye(d))
+    return {k: (c @ inv).reshape(306, 306, 2 * L + 1) for k, c in cyx.items()}
 
 
 def apply_map(Wm, x):
@@ -346,8 +351,8 @@ def xsub_eval():
         Xn = np.stack([xc[:, s:s + 150] for s, _ in pairs])
         X0 = np.stack([ref_x[i][:, s:s + 150] for _, (i, s) in pairs])
         X0s = X0[np.random.default_rng(7).permutation(len(X0))]  # control: same windows, random pairing
-        maps = {"align": fit_map(Xn, X0, LAM, 0), "alignshuf": fit_map(Xn, X0s, LAM, 0),
-                "lag5": fit_map(Xn, X0, LAG_LAM, LAG_L), "lag5shuf": fit_map(Xn, X0s, LAG_LAM, LAG_L)}
+        m0, mL = fit_maps(Xn, {"": X0, "shuf": X0s}, LAM, 0), fit_maps(Xn, {"": X0, "shuf": X0s}, LAG_LAM, LAG_L)
+        maps = {"align": m0[""], "alignshuf": m0["shuf"], "lag5": mL[""], "lag5shuf": mL["shuf"]}
         test = make_ds(root, [sub], ["ses-12"], 50)
         raw, xt = test.file_handles[0], zdata(test.file_handles[0])
         row = dict(n_pairs=len(pairs))
