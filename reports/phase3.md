@@ -380,3 +380,41 @@ After §8f (fine-tuning the trainable lagged map hurt), same setting (18 subject
 with the map frozen during fine-tuning: `lag5ftfrz`, `ridgeftfrz`; `lag5`, `lag5ft`, `ft` repeated.
 Primary: lag5ftfrz − lag5 @50, paired bootstrap 95 % CI; supported if lower bound > 0. Secondary: lag5ftfrz − ridgeft
 (§8f, 32.0), 250 words. Reported whatever the sign. Same caveat on subjects as §8e–f.
+
+### 8h. Lagged map inside timing-free MEG-XL — rule written before the run
+Question: does the lagged map (§8c–d, chosen on our CNN) also help the other architecture (§5)?
+Same setting as §5 (MEG-XL own code, shuffled words, sub-0 Sherlock 2–7, 15 %, 2 epochs; subjects 5–12, ses-12; map
+fitted label-free on the first 10 min of ses-11). New arms in `kaggle/megxl_shortcut/megxl_shortcut.py`: `lag5` (±5
+samples = ±100 ms at 50 Hz, λ 1, the setting fixed in §8, no re-tuning) and `lag5shuf` (same map, random pairing).
+The instantaneous `align` is computed by the same code with L = 0 (checked identical to §5's to 1e-16).
+Seeds 44, then 42 and 43 re-run (the §5 checkpoints were not kept), ≈ 4.2 h GPU each, one at a time.
+Primary: lag5 − align @50, per-subject mean over the 3 seeds, paired bootstrap 95 % CI over the 8 subjects; supported if
+the lower bound > 0. Secondary: lag5 − lag5shuf, 250 words, seed-44 replication of §5 (align − zero). Reported whatever
+the sign. Caveat: subjects 5–12 were the test set of §8's selection study (map chosen on validation subjects 19–22).
+Analysis: `cd scripts && python analyze_megxl_xsub.py <shortcut_result.json of each seed>`.
+
+### 8i. More training data for timing-free MEG-XL — rule written before the run
+Question: does timing-free MEG-XL improve with more sub-0 data, on new subjects, with and without the label-free maps?
+Same script and setting as §8h, except TRAIN_PCT = 0.35 (≈ 2.3× §5's 15 %; largest share that fits one 12 h Kaggle
+session: 15 % took 3.6–3.8 h, so ≈ 8 h expected). Seeds 42, 43, 44; 8 new subjects (5–12). Arms: zero, align, alignshuf,
+lag5, lag5shuf (all from the same run). Primary: zero-shot and align at 35 % vs 15 % (§8h seeds), @50, per-subject mean
+over seeds, paired bootstrap 95 % CI; "more data helps" if the lower bound of align(35 %) − align(15 %) > 0. Secondary:
+lag5 − align at 35 %, 250 words. Reported whatever the sign. If the first run exceeds 11 h, the other seeds use 0.3 and
+the change is logged here before they start.
+
+**Results (`results/phase3_maps_v7`, launched from commit 0646d83, Kaggle CPU, 3 seeds, 18 subjects, 10 min,
+seed-averaged, paired bootstrap 95 % CI): primary supported.**
+
+| @50 words | zero | ft | lag5 | lag5→ft (map trained) | ridge→ft, map frozen | **lag5→ft, map frozen** |
+|---|---|---|---|---|---|---|
+| top-10 % | 24.5 | 30.9 | 32.6 | 31.5 | 32.7 | **33.8** |
+
+- Primary, lag5ftfrz − lag5 @50: **+1.16 [+0.28, +2.08], 12/18** → supported. At 250 words: +0.77 [+0.29, +1.34] 17/18 (8.3 → 9.0).
+- Freezing the map is what matters: lag5ftfrz − lag5ft +2.31 [+1.70, +2.89] 17/18; fine-tuning the trainable lagged map
+  hurts again (lag5ft − lag5 −1.15 [−2.24, −0.02]), replicating §8f.
+- Secondary: lag5ftfrz − ridgeft (§8f, 32.0, same subjects/seeds/decoders) +1.78 [+0.54, +3.03] 13/18; lag5ftfrz − plain
+  ft +2.95 [+2.09, +3.83] 17/18. The frozen instantaneous map also beats ft (+1.82 [+1.05, +2.66]); lag5ftfrz − ridgeftfrz
+  +1.12 [+0.23, +2.06] 13/18.
+- Sanity: lag5 here equals §8f's lag5 exactly (deterministic), so the arms are comparable across v6 and v7.
+- Caveat: the 18 subjects were all used in §8–§8f (configuration chosen on validation only); a fresh-subject
+  confirmation is not possible at 10 min (all subjects with ≥ 10 min are used). Uses 10 min of labelled data, unlike lag5 alone.

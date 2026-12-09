@@ -149,3 +149,8 @@ reference data projected through subject mapping / round trip / hyperalignment.
 ## 2026-12-02 — pre-check: map then fine-tune
 - Same combination as our §5 `alignfull` (ridge map then fine-tune) with the lagged map; the 2026-12-01 searches
   (lagged / label-free MEG new-subject alignment) cover it. No new method, no novelty claim.
+
+## 2026-12-09 — before reporting §8g (frozen map, then fine-tune)
+- Freezing a pre-fitted input alignment while fine-tuning the rest is a standard transfer-learning choice; no novelty
+  claim on it. The 2026-12-01 queries (label-free lagged new-subject MEG alignment) still cover the setting; a fresh
+  search is due before any external announcement.
