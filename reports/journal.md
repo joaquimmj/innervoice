@@ -215,3 +215,5 @@ sub-13…32 are prepared).
 - Added `XSUB_ARMS` (commit 089b325). Amendments logged in phase3 §8h/§8i before the runs: seeds 42/43 decode
   align, lag5, lag5shuf (≈ 5.5 h each); §8i decodes zero, align, lag5 (≈ 9.3 h each, needs Joaquim's OK). Runbook updated.
 - GPU used this week ≈ 18.7 h (11.8 + 6.9) of ≈ 30 h: one more 5.5 h run fits before the 5 h reserve.
+- 23:25 UTC: launched `innervoice-megxl-xsub-s42` (GPU, ≈ 5.5 h, commit 3682002 = 089b325 code, arms align/lag5/lag5shuf),
+  Joaquim OK 2026-12-09. Seed 43 waits for next week's quota. §8i not approved yet.
