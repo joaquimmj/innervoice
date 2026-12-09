@@ -205,3 +205,13 @@ sub-13…32 are prepared).
 - Partial per-subject results kept in results/raw (not committed, not used for §8h: the preregistered test needs all
   8 subjects and 3 seeds). Seed 44 has to be re-run from 287ac04 or later (≈ 4.2 h GPU), after Joaquim's OK.
 - Relaunched seed 44 (kernel version 2) from d3a8429 with the fixed code, Joaquim OK 2026-12-09.
+
+## 2026-12-09 23:30 UTC — MEG-XL seed 44 (§8h) done: lagged map no better than ridge inside MEG-XL (1 seed)
+- Kernel waited ≈ 3.6 h in Kaggle's queue, then ran 6.9 h GPU (training 3.55 h; 8 subjects × 5 arms ≈ 3.4 h: each arm
+  decodes ses-12 with MEG-XL, ≈ 4.7 min per arm and subject; map fits ≈ 45 s). Not a bug: the estimate omitted the new arms.
+  Exceeded the 6 h rule, with Joaquim's OK to let it finish.
+- @50: zero 24.3, align 27.8 (+3.53 [+2.47, +4.61] 8/8, replicates §5), lag5 27.8 (lag5 − align +0.01 [−1.96, +1.80]),
+  lag5shuf 22.9. @250 lag5 − align −0.44. One seed: no conclusion until 42/43.
+- Added `XSUB_ARMS` (commit 089b325). Amendments logged in phase3 §8h/§8i before the runs: seeds 42/43 decode
+  align, lag5, lag5shuf (≈ 5.5 h each); §8i decodes zero, align, lag5 (≈ 9.3 h each, needs Joaquim's OK). Runbook updated.
+- GPU used this week ≈ 18.7 h (11.8 + 6.9) of ≈ 30 h: one more 5.5 h run fits before the 5 h reserve.

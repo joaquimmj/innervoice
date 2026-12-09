@@ -393,6 +393,17 @@ the lower bound > 0. Secondary: lag5 − lag5shuf, 250 words, seed-44 replicatio
 the sign. Caveat: subjects 5–12 were the test set of §8's selection study (map chosen on validation subjects 19–22).
 Analysis: `cd scripts && python analyze_megxl_xsub.py <shortcut_result.json of each seed>`.
 
+**Seed 44 (`results/phase3_megxl_xsub_v2`, commit d3a8429, 6.9 h GPU; 1 of 3 seeds, no conclusion yet).** @50:
+zero 24.3, align 27.8, alignshuf 23.9, lag5 27.8, lag5shuf 22.9. align − zero +3.53 [+2.47, +4.61] 8/8 (replicates §5);
+lag5 − align +0.01 [−1.96, +1.80] 5/8; lag5 − lag5shuf +4.96 [+2.15, +7.33] 7/8. @250: lag5 − align −0.44 [−0.87, −0.01] 2/8.
+Cost: training 3.55 h; then each arm decodes all of ses-12 with MEG-XL, ≈ 4.7 min per arm and subject (map fits ≈ 45 s),
+so 5 arms × 8 subjects ≈ 3.4 h. The 4.2 h estimate had left out the two new arms; no bug.
+
+*Amendment before seeds 42 and 43 (written 2026-12-09, before either run):* they decode only the arms the primary and
+secondary tests need, `XSUB_ARMS=["align","lag5","lag5shuf"]` (≈ 3.55 + 1.9 ≈ 5.5 h, under the 6 h rule). zero and
+alignshuf were already replicated (§5 seeds 42–44 and seed 44 here). Analysis unchanged (the script keeps the arms present
+in every seed).
+
 ### 8i. More training data for timing-free MEG-XL — rule written before the run
 Question: does timing-free MEG-XL improve with more sub-0 data, on new subjects, with and without the label-free maps?
 Same script and setting as §8h, except TRAIN_PCT = 0.35 (≈ 2.3× §5's 15 %; largest share that fits one 12 h Kaggle
@@ -401,6 +412,11 @@ lag5, lag5shuf (all from the same run). Primary: zero-shot and align at 35 % vs 
 over seeds, paired bootstrap 95 % CI; "more data helps" if the lower bound of align(35 %) − align(15 %) > 0. Secondary:
 lag5 − align at 35 %, 250 words. Reported whatever the sign. If the first run exceeds 11 h, the other seeds use 0.3 and
 the change is logged here before they start.
+
+*Amendment (2026-12-09, before any §8i run):* the seed-44 §8h run measured the cost: training ≈ 1.4 h per epoch at 15 %
+plus ≈ 0.4 h of fixed validation per epoch, and ≈ 4.7 min per decoded arm and subject. At 35 % that is ≈ 7.4 h of
+training; the runs decode `XSUB_ARMS=["zero","align","lag5"]` (the primary and the secondary tests), ≈ 1.9 h, total
+≈ 9.3 h (under the 11 h switch-to-0.3 threshold). These runs exceed the 6 h-in-a-row rule and need Joaquim's explicit OK.
 
 **Results (`results/phase3_maps_v7`, launched from commit 0646d83, Kaggle CPU, 3 seeds, 18 subjects, 10 min,
 seed-averaged, paired bootstrap 95 % CI): primary supported.**
