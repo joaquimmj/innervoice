@@ -14,7 +14,8 @@ Contributors are thanked in the paper's acknowledgements if they agree to be nam
 4. Your Kaggle account needs phone verification to use GPUs.
 
 ## Running your assigned job
-- `git checkout <commit given in the assignment table>` — the result must come from that exact code.
+- `git checkout 287ac04` (or the commit given in the table) — the result must come from that exact code; earlier
+  commits have a slow lagged-map step that can push a run past Kaggle's 12 h limit.
 - Copy the command from the table below and run it. It pushes a private kernel to **your** account and returns.
 - On the kernel's page (kaggle.com/code/<you>/<slug>) → Share → add `joaquimmanjijung` as a collaborator (viewer),
   so the outputs can be fetched for analysis. Nothing else is needed from you.
