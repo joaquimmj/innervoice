@@ -30,7 +30,9 @@ and matching sensor covariances alone has no effect. Alignment followed by fine-
 shows that the linear map itself is now the bottleneck: passing the training subject's own data through it costs 5.5 of
 44.3 points. Adding $\pm$100\,ms of time lags to the map, chosen on validation subjects and then tested in a
 preregistered confirmation, adds a further +1.3 to +1.6 points (with 5 minutes on 28 subjects:
-+1.34 [0.63, 2.08], 30.7\%). We also report negative results and an independent replication of the timing shortcut. Absolute
++1.34 [0.63, 2.08], 30.7\%). Fine-tuning the decoder on 10 labelled minutes with the lagged map kept frozen gives the
+best result of this study, 33.8\% on 18 subjects (+1.16 [0.28, 2.08] over the lagged map alone, preregistered), whereas
+fine-tuning the map together with the decoder loses part of its gain. We also report negative results and an independent replication of the timing shortcut. Absolute
 accuracy remains low.
 \end{abstract}
 
@@ -59,7 +61,10 @@ controls that isolate the role of stimulus-locked pairing, a replication on 28 s
 (Sections~\ref{s:align}--\ref{s:megxl});
 \item an analysis of why the same recipe was reported as a null on LibriBrain in a public repository, and a
 round-trip diagnostic showing that the linear map is now the bottleneck (Section~\ref{s:null}), with documented
-negative results (Section~\ref{s:neg}).
+negative results (Section~\ref{s:neg});
+\item a time-lagged extension of the map ($\pm$100\,ms), selected on validation subjects and confirmed in two
+preregistered tests, which also combines with supervised calibration when the map is kept frozen
+(Section~\ref{s:lag}).
 \end{enumerate}
 
 \section{Related work}
@@ -299,8 +304,9 @@ is what one expects if label scarcity is what limits it.
 matching and BatchNorm re-estimation alone do nothing, and a map fitted on mismatched windows hurts. What the map
 transfers is the moment-by-moment correspondence between two brains listening to the same words.
 \paragraph{What would make it useful.} The round trip shows that the linear sensor-to-sensor map is the bottleneck.
-Adding $\pm$100\,ms of lags recovers part of the loss (Section~\ref{s:lag}); a shared space of many subjects is the
-next step, as is
+Adding $\pm$100\,ms of lags recovers part of the loss (Section~\ref{s:lag}), and labelled minutes add to it only if
+the map is left untouched. Averaging a few reference subjects into the target gave at most half a point; a shared space
+learned from many subjects is the next step, as is
 removing the need for the same audio, for instance by aligning on generic speech rather than on the training
 subject's exact stimulus. Imagined speech, the clinically relevant case, is not addressed here.
 
