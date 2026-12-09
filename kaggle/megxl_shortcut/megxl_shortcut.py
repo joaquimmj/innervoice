@@ -28,6 +28,7 @@ TASKS = None  # training books of sub-0 (None = all); the cross-subject run excl
 XSUB_SUBJECTS = []  # new subjects evaluated after training on Sherlock1 ses-12 (needs SIGNAL="real")
 CAL_MIN, LAM = 10, 0.1  # minutes of the new subject's ses-11 used for the label-free ridge map, ridge strength
 LAG_L, LAG_LAM = 5, 1.0  # lagged map: +-100 ms at 50 Hz, ridge strength; the setting selected in kaggle/xsub (phase3 §8)
+XSUB_ARMS = ["zero", "align", "alignshuf", "lag5", "lag5shuf"]  # decoded on ses-12; each ≈ 4.7 min per subject on 2×T4
 MEGXL_COMMIT = "97da04171d22e8fe4822cfeb3047a57ecf86b318"
 W = "/kaggle/working"
 os.environ["WANDB_MODE"] = "disabled"
@@ -357,6 +358,8 @@ def xsub_eval():
         raw, xt = test.file_handles[0], zdata(test.file_handles[0])
         row = dict(n_pairs=len(pairs))
         for name, Wm in [("zero", None)] + list(maps.items()):
+            if name not in XSUB_ARMS:
+                continue
             test.file_handles[0] = raw if Wm is None else ArrayH5(raw, apply_map(Wm, xt).astype(np.float32))
             dec = decode(test, model, mlp)
             for n in (50, 250):
