@@ -17,17 +17,17 @@ Read first: `CLAUDE.md` (rules), then this file, then the latest entries of `rep
     +1.78 over ridge→fine-tune; best pipeline so far (`phase3_maps_v7`, §8g, preregistered).
 - MEG-XL: timing shortcut independently replicated (already published, arXiv:2611.37568, not our claim); timing-free
   MEG-XL on 8 new subjects: zero 24.6 → ridge alignment 28.5 (+3.95 [+2.09, +5.30], 2 seeds, §5).
-- Paper draft: `drafts/paper/main.tex` includes the lagged-map section (`s:lag`). PDF not rebuilt since (no LaTeX in the
-  container) — rebuild locally. §8e–8f not in the paper yet (minor / negative; add to "Negative results").
+- Paper draft: `drafts/paper/main.tex` covers everything through §8g (frozen-map fine-tune, 33.8 %, in abstract,
+  contributions, results and discussion); PDF rebuilt 2026-12-09.
 - Novelty: `reports/novelty_log.md`; still no published label-free lagged new-subject MEG alignment found. Items marked
   "to verify" there were read as snippets only (arXiv unreachable from the container).
 
 ## 2. Next steps, in order
-1. **§8h (MEG-XL + lagged map):** seed 44 launched 2026-12-08 22:05 UTC from e623780, slowed by a np.einsum bug in the
-   lagged-map fit (fixed in e533a76); check whether it finished before Kaggle's 12 h limit. Seeds 42/43 (and 44 if
-   killed) must run from 287ac04 or later (≈ 4 h GPU each). Analyse: `cd scripts && python analyze_megxl_xsub.py <json...>`.
-2. **§8i (MEG-XL with 35 % of sub-0 data, rule in phase3.md):** ≈ 8 h GPU per seed (estimate). Friends may run rows of
-   `reports/collab_runbook.md` from their own accounts; first run alone to check the time estimate.
+1. **§8h (MEG-XL + lagged map):** seed 44 done (results/phase3_megxl_xsub_v2, 6.9 h GPU): lag5 − align +0.01
+   [−1.96, +1.80], no gain so far. Seeds 42/43 from 089b325 with `XSUB_ARMS=["align","lag5","lag5shuf"]` (≈ 5.5 h each),
+   after Joaquim's OK. Analyse: `cd scripts && python analyze_megxl_xsub.py <json...>`.
+2. **§8i (MEG-XL with 35 % of sub-0 data, rule + amendment in phase3.md):** ≈ 9.3 h GPU per seed with 3 arms; exceeds the
+   6 h rule, needs Joaquim's OK. Friends may run rows of `reports/collab_runbook.md` from their own accounts.
 3. Paper: §8h/§8i when available; PDF builds in the `innervoice` environment (TeX Live in its setup script).
 4. Before announcing any result: fresh novelty check (rule 1), logged in `reports/novelty_log.md`.
 
