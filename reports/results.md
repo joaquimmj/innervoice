@@ -26,3 +26,4 @@
 | phase3_maps_v4 | 3 | preregistered 5-min calibration, 28 subjects, @50 | ridge 29.4 → lag5 30.7 (+1.34 [+0.63, +2.08] 23/28); zero 24.9; random pairing 22.2 | script 70a9002 |
 | phase3_maps_v5 | 3 | group target (4 reference subjects), 18 subjects, 10 min, @50 | lag5 32.7 → lag5grp 33.3 (+0.61 [+0.03, +1.23] 11/18); @250 +0.10 [−0.12, +0.34]; zero 24.5 | script 12d41db |
 | phase3_maps_v6 | 3 | map then fine-tune, 18 subjects, 10 min, @50 | ft 30.9, ridge→ft 32.0, lag5 32.7, lag5→ft 31.6; lag5ft − ridgeft −0.44 [−1.63, +0.78] (negative) | script b9c8e13 |
+| phase3_maps_v7 | 3 | fine-tune with the map frozen, 18 subjects, 10 min, @50 | lag5 32.6 → lag5→ft frozen 33.8 (+1.16 [+0.28, +2.08] 12/18); vs ridge→ft 32.0: +1.78; map trained 31.5 | script 0646d83 |

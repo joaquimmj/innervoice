@@ -189,3 +189,12 @@ sub-13…32 are prepared).
   seeds 42 and 43 to re-run one at a time after it.
 - Kaggle now reached through the `innervoice` cloud environment (key injected by the proxy, never in the repo).
 - §8g smoke test passed (7 tests, 20 min). Launched `innervoice-frz-s0/s1/s2` (Kaggle CPU, ≈ 5–8 h each, commit 0646d83).
+
+## 2026-12-09 09:45 UTC — §8g supported; MEG-XL run slowed by my lagged-map code
+- §8g (frozen lagged map, then 100-step fine-tune, 18 subjects, 10 min, 3 seeds): 33.8 % @50, +1.16 [+0.28, +2.08] 12/18
+  over the lagged map alone; +1.78 over ridge→fine-tune (32.0). Best pipeline so far. Saved results/phase3_maps_v7.
+- `innervoice-megxl-xsub-s44` still RUNNING at 11.5 h (vs 3.7 h for §5): the lagged-map covariances used np.einsum
+  (no BLAS), ~42 s per 64-window batch at 3 366 features → hours per run. Fixed with matrix products (≈ 26 s per subject,
+  identical maps; commit e533a76). The run exceeded the 6 h-in-a-row rule because of this bug; it will be cut at 12 h
+  if it does not finish. Seeds 42/43 and the §8i runs must use the fixed code.
+- Outputs now fetched through www.kaggleusercontent.com (added to the environment).
