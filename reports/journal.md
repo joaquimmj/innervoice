@@ -198,3 +198,10 @@ sub-13…32 are prepared).
   identical maps; commit e533a76). The run exceeded the 6 h-in-a-row rule because of this bug; it will be cut at 12 h
   if it does not finish. Seeds 42/43 and the §8i runs must use the fixed code.
 - Outputs now fetched through www.kaggleusercontent.com (added to the environment).
+
+## 2026-12-09 10:30 UTC — MEG-XL seed 44 cut at Kaggle's 12 h limit
+- Training finished normally (epochs at 0.1 h and 2.1 h, cross-subject eval started ≈ 4 h); each subject then took
+  ≈ 1.4 h in the slow lagged-map fit (np.einsum bug, fixed in e533a76). Cut after 5 of 8 subjects (11.8 h GPU).
+- Partial per-subject results kept in results/raw (not committed, not used for §8h: the preregistered test needs all
+  8 subjects and 3 seeds). Seed 44 has to be re-run from 287ac04 or later (≈ 4.2 h GPU), after Joaquim's OK.
+- Relaunched seed 44 (kernel version 2) from d3a8429 with the fixed code, Joaquim OK 2026-12-09.
