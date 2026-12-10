@@ -404,6 +404,11 @@ secondary tests need, `XSUB_ARMS=["align","lag5","lag5shuf"]` (≈ 3.55 + 1.9 �
 alignshuf were already replicated (§5 seeds 42–44 and seed 44 here). Analysis unchanged (the script keeps the arms present
 in every seed).
 
+**Seed 42 (`shortcut_result_s42.json`, commit 3682002, 6.06 h GPU: training 3.49 h, 3 arms × 8 subjects 2.6 h, ≈ 6.4 min
+per arm and subject).** @50: align 28.4, lag5 28.4 (−0.09 [−0.99, +0.91] 4/8), lag5shuf 22.3. Seeds 42 + 44 (seed-averaged,
+8 subjects): lag5 − align −0.04 [−1.02, +0.83] 5/8; @250 −0.41 [−0.66, −0.10] 1/8; lag5 − lag5shuf +5.49 [+3.68, +6.95]
+8/8. Two seeds agree: no gain from the lags inside MEG-XL. Seed 43 pending (2 of 3 seeds).
+
 ### 8i. More training data for timing-free MEG-XL — rule written before the run
 Question: does timing-free MEG-XL improve with more sub-0 data, on new subjects, with and without the label-free maps?
 Same script and setting as §8h, except TRAIN_PCT = 0.35 (≈ 2.3× §5's 15 %; largest share that fits one 12 h Kaggle

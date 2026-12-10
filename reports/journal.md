@@ -215,3 +215,12 @@ sub-13…32 are prepared).
 - Added `XSUB_ARMS` (commit 089b325). Amendments logged in phase3 §8h/§8i before the runs: seeds 42/43 decode
   align, lag5, lag5shuf (≈ 5.5 h each); §8i decodes zero, align, lag5 (≈ 9.3 h each, needs Joaquim's OK). Runbook updated.
 - GPU used this week ≈ 18.7 h (11.8 + 6.9) of ≈ 30 h: one more 5.5 h run fits before the 5 h reserve.
+- 23:25 UTC: launched `innervoice-megxl-xsub-s42` (GPU, ≈ 5.5 h, commit 3682002 = 089b325 code, arms align/lag5/lag5shuf),
+  Joaquim OK 2026-12-09. Seed 43 waits for next week's quota. §8i not approved yet.
+
+## 2026-12-10 05:40 UTC — MEG-XL seed 42 (§8h): lagged map still no gain inside MEG-XL
+- 6.06 h GPU, no queue wait (training 3.49 h; 3 arms × 8 subjects 2.6 h, ≈ 6.4 min per arm and subject). Slightly over
+  the 6 h mark; seed 43 should be budgeted at ≈ 6 h.
+- Seeds 42 + 44 @50: align 28.1, lag5 28.1 (−0.04 [−1.02, +0.83] 5/8), lag5shuf 22.6; @250 lag5 − align −0.41
+  [−0.66, −0.10] 1/8. The lags that helped our CNN (+1.6) do not help MEG-XL. Seed 43 completes the preregistered test.
+- GPU this week ≈ 24.8 h of ≈ 30 h: at the 5 h reserve. Nothing more until the quota resets.
