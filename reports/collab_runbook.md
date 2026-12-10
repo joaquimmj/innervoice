@@ -25,8 +25,8 @@ Contributors are thanked in the paper's acknowledgements if they agree to be nam
 | Study | Slug | Seed | Settings | ≈ h | Who |
 |---|---|---|---|---|---|
 | §8h | innervoice-megxl-xsub-s44 | 44 | TRAIN_PCT=0.15, all arms | 6.9 | Joaquim (done) |
-| §8h | innervoice-megxl-xsub-s42 | 42 | TRAIN_PCT=0.15, ARMS=["align","lag5","lag5shuf"] | 5.5 | |
-| §8h | innervoice-megxl-xsub-s43 | 43 | TRAIN_PCT=0.15, ARMS=["align","lag5","lag5shuf"] | 5.5 | |
+| §8h | innervoice-megxl-xsub-s42 | 42 | TRAIN_PCT=0.15, ARMS=["align","lag5","lag5shuf"] | 6.1 | Joaquim (done) |
+| §8h | innervoice-megxl-xsub-s43 | 43 | TRAIN_PCT=0.15, ARMS=["align","lag5","lag5shuf"] | 6.1 | |
 | §8i | innervoice-megxl-p35-s42 | 42 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.3 | |
 | §8i | innervoice-megxl-p35-s43 | 43 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.3 | |
 | §8i | innervoice-megxl-p35-s44 | 44 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.3 | |
