@@ -224,3 +224,4 @@ sub-13…32 are prepared).
 - Seeds 42 + 44 @50: align 28.1, lag5 28.1 (−0.04 [−1.02, +0.83] 5/8), lag5shuf 22.6; @250 lag5 − align −0.41
   [−0.66, −0.10] 1/8. The lags that helped our CNN (+1.6) do not help MEG-XL. Seed 43 completes the preregistered test.
 - GPU this week ≈ 24.8 h of ≈ 30 h: at the 5 h reserve. Nothing more until the quota resets.
+- Joaquim OK (2026-12-10) to launch seed 43 after the weekly quota reset; scheduled for Sat 12 Dec 01:00 UTC.
