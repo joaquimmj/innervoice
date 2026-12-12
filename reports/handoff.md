@@ -23,12 +23,11 @@ Read first: `CLAUDE.md` (rules), then this file, then the latest entries of `rep
   "to verify" there were read as snippets only (arXiv unreachable from the container).
 
 ## 2. Next steps, in order
-1. **§8h (MEG-XL + lagged map):** seeds 44 and 42 done (results/phase3_megxl_xsub_v2): lag5 − align −0.04
-   [−1.02, +0.83], no gain inside MEG-XL. Seed 43 from 089b325 or later with `XSUB_ARMS=["align","lag5","lag5shuf"]`
-   (≈ 6 h), after the weekly quota reset and Joaquim's OK. Analyse: `cd scripts && python analyze_megxl_xsub.py <json...>`.
+1. **§8h done (negative):** 3 seeds, lag5 − align −0.02 [−0.85, +0.84] inside MEG-XL; instantaneous map replicates
+   (+3.53 on seed 44). In the paper (Negative results). Nothing left to run.
 2. **§8i (MEG-XL with 35 % of sub-0 data, rule + amendment in phase3.md):** ≈ 9.3 h GPU per seed with 3 arms; exceeds the
    6 h rule, needs Joaquim's OK. Friends may run rows of `reports/collab_runbook.md` from their own accounts.
-3. Paper: §8h/§8i when available; PDF builds in the `innervoice` environment (TeX Live in its setup script).
+3. Paper: §8i when available (§8h added 2026-12-12); PDF builds in the `innervoice` environment (TeX Live in its setup script).
 4. Before announcing any result: fresh novelty check (rule 1), logged in `reports/novelty_log.md`.
 
 ## 3. Practical notes
