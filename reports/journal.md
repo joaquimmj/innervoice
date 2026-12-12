@@ -229,3 +229,11 @@ sub-13…32 are prepared).
 ## 2026-12-12 01:01 UTC — MEG-XL seed 43 (§8h) launched
 - `innervoice-megxl-xsub-s43` kernel version 2 (GPU, ≈ 6 h, commit 27569b6, same eval code as 089b325, arms
   align/lag5/lag5shuf), after the weekly quota reset; Joaquim OK 2026-12-10.
+
+## 2026-12-12 08:40 UTC — §8h final: lagged map does not help MEG-XL (negative)
+- Seed 43: 6.53 h GPU (training 3.93 h, eval 2.6 h), no queue wait. 3 seeds @50: align 28.4, lag5 28.4,
+  lag5 − align −0.02 [−0.85, +0.84] 3/8 → primary not supported. lag5 − lag5shuf +5.72 [+4.11, +7.00] 8/8;
+  @250 −0.20 [−0.40, +0.02]. Instantaneous map replicates on MEG-XL (seed 44 +3.53, 8/8).
+- Paper: §8h added to Negative results; MEG-XL section notes the seed-44 replication; abstract says the lags help our
+  decoder but not MEG-XL. PDF rebuilt (10 pages).
+- GPU this week ≈ 6.5 h of ≈ 30 h. Next: §8i needs Joaquim's OK (≈ 9.3 h per seed, over the 6 h rule).

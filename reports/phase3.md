@@ -409,6 +409,12 @@ per arm and subject).** @50: align 28.4, lag5 28.4 (−0.09 [−0.99, +0.91] 4/8
 8 subjects): lag5 − align −0.04 [−1.02, +0.83] 5/8; @250 −0.41 [−0.66, −0.10] 1/8; lag5 − lag5shuf +5.49 [+3.68, +6.95]
 8/8. Two seeds agree: no gain from the lags inside MEG-XL. Seed 43 pending (2 of 3 seeds).
 
+**Seed 43 and final §8h result (`shortcut_result_s43.json`, commit 27569b6, 6.53 h GPU: training 3.93 h, eval 2.6 h).
+Primary not supported.** 3 seeds (42, 43, 44), seed-averaged, 8 subjects, @50: align 28.4, lag5 28.4, lag5shuf 22.7.
+lag5 − align −0.02 [−0.85, +0.84] 3/8 (lower bound ≤ 0). Secondary: lag5 − lag5shuf +5.72 [+4.11, +7.00] 8/8; @250
+lag5 − align −0.20 [−0.40, +0.02] 2/8; seed-44 align − zero +3.53 [+2.47, +4.61] 8/8 (replicates §5). Conclusion: the
+instantaneous label-free map transfers to MEG-XL, the ±100 ms lags do not add to it. Reported as a negative result.
+
 ### 8i. More training data for timing-free MEG-XL — rule written before the run
 Question: does timing-free MEG-XL improve with more sub-0 data, on new subjects, with and without the label-free maps?
 Same script and setting as §8h, except TRAIN_PCT = 0.35 (≈ 2.3× §5's 15 %; largest share that fits one 12 h Kaggle
