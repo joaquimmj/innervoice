@@ -225,3 +225,7 @@ sub-13…32 are prepared).
   [−0.66, −0.10] 1/8. The lags that helped our CNN (+1.6) do not help MEG-XL. Seed 43 completes the preregistered test.
 - GPU this week ≈ 24.8 h of ≈ 30 h: at the 5 h reserve. Nothing more until the quota resets.
 - Joaquim OK (2026-12-10) to launch seed 43 after the weekly quota reset; scheduled for Sat 12 Dec 01:00 UTC.
+
+## 2026-12-12 01:01 UTC — MEG-XL seed 43 (§8h) launched
+- `innervoice-megxl-xsub-s43` kernel version 2 (GPU, ≈ 6 h, commit 27569b6, same eval code as 089b325, arms
+  align/lag5/lag5shuf), after the weekly quota reset; Joaquim OK 2026-12-10.
