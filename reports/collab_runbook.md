@@ -27,9 +27,9 @@ Contributors are thanked in the paper's acknowledgements if they agree to be nam
 | §8h | innervoice-megxl-xsub-s44 | 44 | TRAIN_PCT=0.15, all arms | 6.9 | Joaquim (done) |
 | §8h | innervoice-megxl-xsub-s42 | 42 | TRAIN_PCT=0.15, ARMS=["align","lag5","lag5shuf"] | 6.1 | Joaquim (done) |
 | §8h | innervoice-megxl-xsub-s43 | 43 | TRAIN_PCT=0.15, ARMS=["align","lag5","lag5shuf"] | 6.5 | Joaquim (done) |
-| §8i | innervoice-megxl-p35-s42 | 42 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.3 | |
-| §8i | innervoice-megxl-p35-s43 | 43 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.3 | |
-| §8i | innervoice-megxl-p35-s44 | 44 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.3 | |
+| §8i | innervoice-megxl-p35-s42 | 42 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 9.9 | Joaquim (done) |
+| §8i | innervoice-megxl-p35-s43 | 43 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 10 | |
+| §8i | innervoice-megxl-p35-s44 | 44 | TRAIN_PCT=0.35, ARMS=["zero","align","lag5"] | 10 | |
 
 Command (replace SLUG, SEED, PCT, ARMS by the row's values; from the commit given above):
 ```bash

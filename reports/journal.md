@@ -237,3 +237,16 @@ sub-13…32 are prepared).
 - Paper: §8h added to Negative results; MEG-XL section notes the seed-44 replication; abstract says the lags help our
   decoder but not MEG-XL. PDF rebuilt (10 pages).
 - GPU this week ≈ 6.5 h of ≈ 30 h. Next: §8i needs Joaquim's OK (≈ 9.3 h per seed, over the 6 h rule).
+
+## 2026-12-12 15:18 UTC — §8i first run launched (35 % of sub-0 data, seed 42)
+- `innervoice-megxl-p35-s42` (GPU, commit 0102357, TRAIN_PCT 0.35, arms zero/align/lag5); Joaquim OK 2026-12-12 for this
+  run although it exceeds the 6 h rule. Estimate from the three §8h logs: training 1.36–1.53 h per epoch at 15 % → ≈ 3.2–3.6 h
+  at 35 %, + ≈ 0.4 h validation per epoch, + eval 2.3–2.6 h → ≈ 9.6–10.7 h (12 h cap). Status QUEUED at launch.
+- Per the §8i rule: if it exceeds 11 h, seeds 43/44 use 0.3. The 15 % reference for zero-shot at seeds 42/43 comes from §5
+  (results/phase3_megxl_xsub_v1, same training config); align at 15 % from §8h (all 3 seeds).
+
+## 2026-12-13 08:45 UTC — §8i seed 42 (35 % of sub-0 data): more data helps MEG-XL (1 seed)
+- Queued ≈ 5.7 h, then 9.92 h GPU (training 7.88 h, eval 2.0 h), under the 11 h switch threshold: seeds 43/44 keep 0.35.
+- @50: align 31.3 vs 28.4 at 15 % (+2.91 [+1.45, +4.44] 7/8); zero 26.2 vs 24.0 (+2.17); align − zero +5.15; lag5 − align
+  −0.70. sub-0 test 29.7 → 33.9. Single seed: no claim until seeds 43/44.
+- GPU since the Sat 12 Dec reset ≈ 16.4 h (6.5 + 9.9): ≈ 8.6 h usable before the reserve, not enough for a 10 h seed.

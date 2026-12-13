@@ -28,3 +28,4 @@
 | phase3_maps_v6 | 3 | map then fine-tune, 18 subjects, 10 min, @50 | ft 30.9, ridge→ft 32.0, lag5 32.7, lag5→ft 31.6; lag5ft − ridgeft −0.44 [−1.63, +0.78] (negative) | script b9c8e13 |
 | phase3_maps_v7 | 3 | fine-tune with the map frozen, 18 subjects, 10 min, @50 | lag5 32.6 → lag5→ft frozen 33.8 (+1.16 [+0.28, +2.08] 12/18); vs ridge→ft 32.0: +1.78; map trained 31.5 | script 0646d83 |
 | phase3_megxl_xsub_v2 | 3 | timing-free MEG-XL + lagged map (§8h, preregistered), 3 seeds, 8 new subjects, @50 | align 28.4, lag5 28.4 (lag5 − align −0.02 [−0.85, +0.84] 3/8 — negative), lag5shuf 22.7; seed 44 align − zero +3.53 [+2.47, +4.61] 8/8 | scripts d3a8429, 3682002, 27569b6 |
+| phase3_megxl_p35 | 3 | timing-free MEG-XL with 35 % of sub-0 data (§8i), seed 42 of 3, 8 new subjects, @50 | zero 26.2 (15 %: 24.0), align 31.3 (15 %: 28.4; +2.91 [+1.45, +4.44] 7/8), lag5 30.6 — 1 seed, pending | script 0102357 |

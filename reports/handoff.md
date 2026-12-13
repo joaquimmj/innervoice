@@ -25,8 +25,9 @@ Read first: `CLAUDE.md` (rules), then this file, then the latest entries of `rep
 ## 2. Next steps, in order
 1. **§8h done (negative):** 3 seeds, lag5 − align −0.02 [−0.85, +0.84] inside MEG-XL; instantaneous map replicates
    (+3.53 on seed 44). In the paper (Negative results). Nothing left to run.
-2. **§8i (MEG-XL with 35 % of sub-0 data, rule + amendment in phase3.md):** ≈ 9.3 h GPU per seed with 3 arms; exceeds the
-   6 h rule, needs Joaquim's OK. Friends may run rows of `reports/collab_runbook.md` from their own accounts.
+2. **§8i (MEG-XL with 35 % of sub-0 data):** seed 42 done (results/phase3_megxl_p35, 9.9 h GPU): align 31.3 vs 28.4 at
+   15 % (+2.91 [+1.45, +4.44], 1 seed). Seeds 43/44 at 0.35 (≈ 10 h each), after Joaquim's OK; they fit one per week on
+   his account (quota ≈ 30 h, 5 h reserve) or on friends' accounts (`reports/collab_runbook.md`).
 3. Paper: §8i when available (§8h added 2026-12-12); PDF builds in the `innervoice` environment (TeX Live in its setup script).
 4. Before announcing any result: fresh novelty check (rule 1), logged in `reports/novelty_log.md`.
 
