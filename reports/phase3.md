@@ -429,6 +429,13 @@ plus ≈ 0.4 h of fixed validation per epoch, and ≈ 4.7 min per decoded arm an
 training; the runs decode `XSUB_ARMS=["zero","align","lag5"]` (the primary and the secondary tests), ≈ 1.9 h, total
 ≈ 9.3 h (under the 11 h switch-to-0.3 threshold). These runs exceed the 6 h-in-a-row rule and need Joaquim's explicit OK.
 
+**Seed 42 at 35 % (`results/phase3_megxl_p35/shortcut_result_s42.json`, commit 0102357; 1 of 3 seeds, no conclusion).**
+9.92 h GPU (training 7.88 h, eval 2.0 h; started after ≈ 5.7 h in Kaggle's queue): under 11 h, so seeds 43/44 keep 0.35.
+@50, 8 subjects: zero 26.2 (15 %: 24.0, §5 seed 42), align 31.3 (15 %: 28.4, §8h seed 42), lag5 30.6.
+align(35 %) − align(15 %) +2.91 [+1.45, +4.44] 7/8; zero +2.17 [+0.34, +4.15] 6/8; align − zero at 35 % +5.15
+[+3.11, +7.06] 7/8; lag5 − align −0.70 [−1.71, +0.54]. @250: align +1.07 [+0.27, +1.90] vs 15 %. sub-0's own test @50:
+29.7 → 33.9.
+
 **Results (`results/phase3_maps_v7`, launched from commit 0646d83, Kaggle CPU, 3 seeds, 18 subjects, 10 min,
 seed-averaged, paired bootstrap 95 % CI): primary supported.**
 
