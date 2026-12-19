@@ -250,3 +250,7 @@ sub-13…32 are prepared).
 - @50: align 31.3 vs 28.4 at 15 % (+2.91 [+1.45, +4.44] 7/8); zero 26.2 vs 24.0 (+2.17); align − zero +5.15; lag5 − align
   −0.70. sub-0 test 29.7 → 33.9. Single seed: no claim until seeds 43/44.
 - GPU since the Sat 12 Dec reset ≈ 16.4 h (6.5 + 9.9): ≈ 8.6 h usable before the reserve, not enough for a 10 h seed.
+
+## 2026-12-19 12:35 UTC — §8i seed 43 launched (35 %)
+- `innervoice-megxl-p35-s43` (GPU, ≈ 10 h, commit 3d0ce30, arms zero/align/lag5) after the weekly quota reset; Joaquim
+  OK ("reprends continue"). Seed 44 next week.
